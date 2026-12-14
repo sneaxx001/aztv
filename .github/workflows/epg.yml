@@ -1,0 +1,31 @@
+name: Update EPG
+
+on:
+  schedule:
+    - cron: "0 6 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  epg:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Build epg.json from epg.today weekly guide
+        run: python3 scripts/build_epg.py
+      - name: Commit epg.json if changed
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add epg.json
+          if git diff --cached --quiet; then
+            echo "epg.json unchanged"
+          else
+            git commit -m "EPG yeniləndi (epg.today həftəlik)"
+            git push
+          fi
