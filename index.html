@@ -78,12 +78,12 @@
   </div>
 </div>
 
-<script src="https://cdn.jsdelivr.net/npm/hls.js@1.5.13/dist/hls.min.js"></script>
+<script src="hls.min.js"></script>
 <script>
 "use strict";
 /* Kanallar: hər kanalın bir neçə mənbəsi var (sources). Bir mənbə işləməsə
-   pleyer avtomatik növbəti mənbəyə keçir. 2026-12-14 yoxlanılıb: bütün
-   mənbələr HTTPS + CORS (*) qaytarır. */
+   pleyer avtomatik növbəti mənbəyə keçir, hamısı işləməsə yenidən yoxlayır.
+   2026-12-16 yoxlanılıb: bütün mənbələr HTTPS + CORS qaytarır, segmentlər açılır. */
 var CHANNELS = [
   { name: "Az TV", logo: "https://i.imgur.com/snBMMeH.png", sources: [
       "https://operativmm.az/tvs/az/stream9/index.m3u8",
@@ -96,27 +96,37 @@ var CHANNELS = [
       "https://rtmp.baku.tv/hls/bakutv.m3u8" ] },
   { name: "Space TV", logo: "https://upload.wikimedia.org/wikipedia/commons/2/24/Space_TV_loqosu_%282023-h.h.%29.png", sources: [
       "https://operativmm.az/tvs/space/stream8/index.m3u8" ] },
-  { name: "Real TV", logo: "https://i.imgur.com/e2KFL0R.png", type: "youtube", channelId: "UCjpoTfA8TXO6QfAWiAB67eA", sources: [] },
+  { name: "Real TV", logo: "https://i.imgur.com/e2KFL0R.png", sources: [
+      "https://operativmm.az/tvs/realtv/stream2/index.m3u8",
+      "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c" ] },
   { name: "CBC Sport", logo: "https://upload.wikimedia.org/wikipedia/az/0/04/CBC_Sport_TV_loqo.png", sources: [
       "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8",
-      "https://mn-nl.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8" ] },
+      "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/chunklist.m3u8",
+      "https://yayin2.canlitv.fun/live/cbcsport.stream/playlist.m3u8?hash=a69350e9f34de5a5d0e55b369c8ccaf3" ] },
   { name: "Mədəniyyət TV", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fc/M%C9%99d%C9%99niyy%C9%99t_TV_logo.png", sources: [
       "https://str.yodacdn.net/medeniyyettele/index.m3u8" ] },
   { name: "Kanal S", logo: "https://upload.wikimedia.org/wikipedia/commons/2/27/Kanal_S_%282022%29.png", sources: [
       "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8" ] },
   { name: "AzStar TV", logo: "https://i.imgur.com/di3XX5L.png", sources: [
       "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8",
-      "http://live.azstartv.com/azstar/smil:azstar.smil/playlist.m3u8" ] },
+      "https://live.livestreamtv.ca/azstar/amlst:azstar/tracks-v1a1/mono.m3u8" ] },
   { name: "Ayaz TV", logo: "https://www.ayaztv.com/storage/assets/site_logo.png", sources: [
       "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8",
       "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/720p/720p.m3u8" ] },
-  { name: "Muz TV", logo: "https://i.imgur.com/CjySP1V.png", type: "youtube", channelId: "UCgHYcHd2SuX0ees5q0OWicQ", sources: [] },
-  { name: "MTV Azərbaycan", logo: "https://i.imgur.com/lSBMeBU.png", type: "youtube", channelId: "UCzu5ZUCKwu9I8WKO-eHt4zw", sources: [] },
+  { name: "Muz TV", logo: "https://i.imgur.com/CjySP1V.png", sources: [
+      "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8" ] },
+  { name: "MTV Azərbaycan", logo: "https://i.imgur.com/lSBMeBU.png", sources: [
+      "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8" ] },
   { name: "EL TV", logo: "https://eltv.az/uploads/settings/eltv-logo67fb856149143.png", sources: [
-      "https://live.eltv.az/live/eltv/playlist.m3u8" ] },
+      "https://live.eltv.az/live/eltv/playlist.m3u8",
+      "https://live.eltv.az/live/eltv/chunklist.m3u8" ] },
   { name: "FTV", logo: "https://ftv.az/assets/img/logo.png", sources: [
       "https://stream.ftv.az/live/ftv.m3u8" ] },
+  { name: "Xəzər TV", logo: "https://yoda.az/logos/xazar.png", sources: [
+      "https://operativmm.az/tvs/xezer/stream/index.m3u8",
+      "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c" ] },
   { name: "GunAz TV", logo: "https://gunaz.tv/frontend/images/logo.png", sources: [
+      "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c",
       "https://tv.gunaz.tv/hls/live.m3u8" ] },
   { name: "Show Plus TV", logo: "https://i.imgur.com/Je2DGSG.jpg", sources: [
       "https://rtmp.showplus.tv/hls/myshow.m3u8" ] },
@@ -204,6 +214,26 @@ var ovFocus = 0;
 var lastPlayTime = -1;
 var lastProgressAt = Date.now();
 var watchdog = null;
+var retryTimer = null;
+var cycleCount = 0;
+var netRetry = 0;
+var mediaRetry = 0;
+var soundMutedByPolicy = false;
+
+function clearRetry() {
+  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
+}
+function resetAudio() {
+  soundMutedByPolicy = false;
+  try { video.muted = false; video.volume = 1; video.playbackRate = 1; } catch (e) {}
+}
+function unmuteNow() {
+  soundMutedByPolicy = false;
+  try {
+    if (video.muted) video.muted = false;
+    if (video.volume < 1) video.volume = 1;
+  } catch (e) {}
+}
 
 function showOverlay() {
   overlay.classList.remove("hidden");
@@ -241,6 +271,7 @@ ytFrame.addEventListener("load", function () {
 });
 
 function loadSource() {
+  clearRetry();
   var ch = CHANNELS[curChannel];
   if (ch.type === "youtube") { loadYouTube(ch); renderEpg(); showOverlay(); return; }
   ytFrame.style.display = "none";
@@ -249,6 +280,7 @@ function loadSource() {
   destroyHls();
   video.removeAttribute("src");
   try { video.load(); } catch (e) {}
+  resetAudio();
   if (curSource >= ch.sources.length) {
     spinner.style.display = "none";
     setStatus("Bu kanalda bütün mənbələr işləmir. ← və ya Back ilə geri qayıdın, yaxud ▲▼ ilə başqa kanala keçin.");
@@ -257,6 +289,8 @@ function loadSource() {
   }
   var url = ch.sources[curSource];
   retryCount = 0;
+  netRetry = 0;
+  mediaRetry = 0;
   lastPlayTime = -1;
   lastProgressAt = Date.now();
   ovTitle.textContent = ch.name;
@@ -264,28 +298,48 @@ function loadSource() {
   spinner.style.display = "block";
 
   if (window.Hls && Hls.isSupported()) {
-    hls = new Hls({ enableWorker: true, lowLatencyMode: false, backBufferLength: 60 });
-    hls.loadSource(url);
-    hls.attachMedia(video);
-    hls.on(Hls.Events.MANIFEST_PARSED, function () {
+    var inst = new Hls({
+      enableWorker: true,
+      lowLatencyMode: false,
+      backBufferLength: 60,
+      manifestLoadingTimeOut: 12000,
+      levelLoadingTimeOut: 12000,
+      fragLoadingTimeOut: 20000,
+      manifestLoadingMaxRetry: 1,
+      levelLoadingMaxRetry: 1,
+      fragLoadingMaxRetry: 1
+    });
+    hls = inst;
+    inst.on(Hls.Events.MANIFEST_PARSED, function () {
+      if (hls !== inst || !playerActive) return;
+      /* Səs hər yeni yayımda mütləq açıq olsun */
+      resetAudio();
       tryPlay();
     });
-    hls.on(Hls.Events.ERROR, function (event, data) {
-      if (!playerActive || !data || !data.fatal) return;
-      if (data.type === Hls.ErrorTypes.NETWORK_ERROR && retryCount < 1) {
-        retryCount++;
+    inst.on(Hls.Events.ERROR, function (event, data) {
+      if (hls !== inst || !playerActive || !data || !data.fatal) return;
+      if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetry < 2) {
+        netRetry++;
         setStatus("Şəbəkə xətası, yenidən cəhd olunur…");
-        try { hls.startLoad(); } catch (e) {}
+        setTimeout(function () {
+          if (hls !== inst || !playerActive) return;
+          try { inst.startLoad(); } catch (e) {}
+        }, 900);
         return;
       }
-      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && retryCount < 1) {
-        retryCount++;
+      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetry < 2) {
+        mediaRetry++;
         setStatus("Media xətası, bərpa olunur…");
-        try { hls.recoverMediaError(); } catch (e) {}
+        try {
+          if (mediaRetry === 2 && inst.swapAudioCodec) inst.swapAudioCodec();
+          inst.recoverMediaError();
+        } catch (e) {}
         return;
       }
       nextSource("Mənbə " + (curSource + 1) + " işləmir, növbəti mənbə yoxlanılır…");
     });
+    inst.loadSource(url);
+    inst.attachMedia(video);
   } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
     video.src = url;
     tryPlay();
@@ -298,32 +352,66 @@ function loadSource() {
 
 function nextSource(msg) {
   if (!playerActive) return;
-  curSource++;
+  destroyHls();
+  clearRetry();
   if (msg) setStatus(msg);
-  if (CHANNELS[curChannel] && curSource < CHANNELS[curChannel].sources.length) {
-    setTimeout(loadSource, 600);
+  var ch = CHANNELS[curChannel];
+  var total = ch && ch.sources ? ch.sources.length : 0;
+  curSource++;
+  if (curSource < total) {
+    retryTimer = setTimeout(loadSource, 500);
   } else {
-    loadSource(); /* hamısı bitdi mesajını göstərəcək */
+    cycleCount++;
+    if (cycleCount < 3) {
+      curSource = 0;
+      setStatus("Mənbələr işləmədi, yenidən yoxlanılır… (" + cycleCount + "/2)");
+      retryTimer = setTimeout(loadSource, 1500);
+    } else {
+      curSource = 0;
+      spinner.style.display = "none";
+      setStatus("Yayın hazırda əlçatmazdır. Avtomatik yenidən cəhd olunur… (◀▶ və ya Back ilə də cəhd edə bilərsiniz)");
+      showOverlay();
+      retryTimer = setTimeout(function () {
+        if (!playerActive) return;
+        cycleCount = 0;
+        curSource = 0;
+        loadSource();
+      }, 8000);
+    }
   }
 }
 
 function tryPlay() {
+  if (!playerActive) return;
+  soundMutedByPolicy = false;
+  try { video.muted = false; video.volume = 1; } catch (e) {}
   var p = video.play();
   if (p && p.catch) {
     p.catch(function () {
-      /* Avtoplay səsə görə bloklanıbsa səssiz başlat, ilk düymə/klikdə səsi aç */
+      if (!playerActive) return;
+      /* İlk cəhd səslə alınmadı: səssiz başlat, istənilən düymə/klik səsi dərhal açır */
+      soundMutedByPolicy = true;
       video.muted = true;
       var p2 = video.play();
-      if (p2 && p2.catch) p2.catch(function () {});
-      setStatus("Səssiz başladı — səs üçün istənilən düyməni basın.");
+      if (p2 && p2.catch) p2.catch(function () {
+        if (!playerActive) return;
+        retryTimer = setTimeout(function () {
+          if (playerActive && video.paused && !video.ended) tryPlay();
+        }, 800);
+      });
+      setStatus("Səssiz başladı — səs üçün pultdan istənilən düyməyə basın.");
     });
   }
 }
 
 video.addEventListener("playing", function () {
   spinner.style.display = "none";
+  if (!soundMutedByPolicy) { try { video.muted = false; if (video.volume < 1) video.volume = 1; } catch (e) {} }
   setStatus("Canlı · Mənbə " + (curSource + 1) + " / " + CHANNELS[curChannel].sources.length);
   lastPlayTime = video.currentTime; lastProgressAt = Date.now();
+});
+video.addEventListener("canplay", function () {
+  if (playerActive && video.paused && !video.ended && CHANNELS[curChannel] && CHANNELS[curChannel].type !== "youtube") tryPlay();
 });
 video.addEventListener("timeupdate", function () {
   if (video.currentTime !== lastPlayTime) { lastPlayTime = video.currentTime; lastProgressAt = Date.now(); }
@@ -339,7 +427,8 @@ function startWatchdog() {
   stopWatchdog();
   watchdog = setInterval(function () {
     if (!playerActive || video.paused || video.ended) return;
-    if (Date.now() - lastProgressAt > 15000 && video.readyState < 3) {
+    if (CHANNELS[curChannel] && CHANNELS[curChannel].type === "youtube") return;
+    if (Date.now() - lastProgressAt > 20000 && video.readyState < 3) {
       nextSource("Yayın dayanıb, növbəti mənbə yoxlanılır…");
     }
   }, 4000);
@@ -359,8 +448,10 @@ function tryFullscreen() {
 function openChannel(i) {
   curChannel = i;
   curSource = 0;
+  cycleCount = 0;
+  clearRetry();
   playerActive = true;
-  video.muted = false;
+  resetAudio();
   playerView.classList.add("active");
   document.body.style.overflow = "hidden";
   document.getElementById("home-view").style.display = "none";
@@ -371,6 +462,7 @@ function openChannel(i) {
 
 function closePlayer() {
   playerActive = false;
+  clearRetry();
   destroyHls();
   stopWatchdog();
   try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) {}
@@ -388,13 +480,21 @@ function closePlayer() {
 function switchChannel(dir) {
   curChannel = (curChannel + dir + CHANNELS.length) % CHANNELS.length;
   curSource = 0;
+  cycleCount = 0;
+  clearRetry();
+  resetAudio();
   loadSource();
+  showOverlay();
 }
 function switchSource(dir) {
   if (CHANNELS[curChannel].type === "youtube") { setStatus("Bu kanal YouTube canlısıdır — ayrıca mənbəsi yoxdur."); showOverlay(); return; }
   var n = CHANNELS[curChannel].sources.length;
   curSource = (curSource + dir + n) % n;
+  cycleCount = 0;
+  clearRetry();
+  resetAudio();
   loadSource();
+  showOverlay();
 }
 
 document.getElementById("btn-full").addEventListener("click", function () { tryFullscreen(); });
@@ -402,7 +502,8 @@ document.getElementById("btn-src").addEventListener("click", function () { switc
 document.getElementById("btn-prev").addEventListener("click", function () { switchChannel(-1); });
 document.getElementById("btn-next").addEventListener("click", function () { switchChannel(1); });
 document.getElementById("btn-back").addEventListener("click", function () { closePlayer(); });
-overlay.addEventListener("click", function () { video.muted = false; showOverlay(); });
+overlay.addEventListener("click", function () { unmuteNow(); tryPlay(); showOverlay(); });
+document.addEventListener("touchstart", function () { unmuteNow(); }, true);
 
 function isBackKey(e) {
   return e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" ||
@@ -412,7 +513,10 @@ function isBackKey(e) {
 
 document.addEventListener("keydown", function (e) {
   var k = e.key;
-  if (video.muted) video.muted = false;
+  unmuteNow();
+  if (playerActive && CHANNELS[curChannel] && CHANNELS[curChannel].type !== "youtube") {
+    if (video.paused && !retryTimer) tryPlay();
+  }
 
   if (!playerActive) {
     if (k === "ArrowRight") { e.preventDefault(); setFocus(focusIdx + 1); }
