@@ -1,0 +1,503 @@
+{
+ "updatedAt": "2026-12-17T10:37:20+00:00",
+ "origin": "https://sneaxx001.github.io",
+ "channels": {
+  "Az TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://operativmm.az/tvs/az/stream9/index.m3u8": {
+     "ok": true,
+     "ms": 599,
+     "checkedAt": "2026-12-17T10:37:15+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://str.yodacdn.net/azertv/index.m3u8": {
+     "ok": true,
+     "ms": 302,
+     "checkedAt": "2026-12-17T10:37:15+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "ATV (Azad TV)": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://operativmm.az/tvs/atv/stream/index.m3u8": {
+     "ok": true,
+     "ms": 559,
+     "checkedAt": "2026-12-17T10:37:15+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8": {
+     "ok": true,
+     "ms": 347,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "İctimai TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://operativmm.az/tvs/ictimai/stream6/index.m3u8": {
+     "ok": true,
+     "ms": 585,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://live.itv.az/itv.m3u8": {
+     "ok": true,
+     "ms": 232,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Baku TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://rtmp.baku.tv/hls/bakutv.m3u8": {
+     "ok": true,
+     "ms": 581,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://rtmp.baku.tv/hls/bakutv_1080p.m3u8": {
+     "ok": true,
+     "ms": 414,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Space TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://operativmm.az/tvs/space/stream8/index.m3u8": {
+     "ok": true,
+     "ms": 479,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Real TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://operativmm.az/tvs/realtv/stream2/index.m3u8": {
+     "ok": true,
+     "ms": 481,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c": {
+     "ok": true,
+     "ms": 523,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "CBC Sport": {
+   "ok": true,
+   "working": 3,
+   "total": 3,
+   "sources": {
+    "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8": {
+     "ok": true,
+     "ms": 401,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/chunklist.m3u8": {
+     "ok": true,
+     "ms": 239,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://yayin2.canlitv.fun/live/cbcsport.stream/playlist.m3u8?hash=a69350e9f34de5a5d0e55b369c8ccaf3": {
+     "ok": true,
+     "ms": 529,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Mədəniyyət TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://str.yodacdn.net/medeniyyettele/index.m3u8": {
+     "ok": true,
+     "ms": 219,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Kanal S": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8": {
+     "ok": true,
+     "ms": 206,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "İdman TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://str.yodacdn.net/idmantele/video.m3u8": {
+     "ok": true,
+     "ms": 222,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://operativmm.az/tvs/idman/stream4/index.m3u8": {
+     "ok": true,
+     "ms": 616,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "ARB": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://operativmm.az/tvs/arb/stream5/index.m3u8": {
+     "ok": true,
+     "ms": 455,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "ARB 24": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://operativmm.az/tvs/arb24/stream/index.m3u8": {
+     "ok": true,
+     "ms": 431,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "AzStar TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8": {
+     "ok": true,
+     "ms": 1755,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://live.livestreamtv.ca/azstar/amlst:azstar/tracks-v1a1/mono.m3u8": {
+     "ok": true,
+     "ms": 1155,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Ayaz TV": {
+   "ok": true,
+   "working": 3,
+   "total": 3,
+   "sources": {
+    "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/720p/720p.m3u8": {
+     "ok": true,
+     "ms": 841,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8": {
+     "ok": true,
+     "ms": 1346,
+     "checkedAt": "2026-12-17T10:37:16+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/1080p/1080p.m3u8": {
+     "ok": true,
+     "ms": 884,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Muz TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8": {
+     "ok": true,
+     "ms": 690,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "EL TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://live.eltv.az/live/eltv/playlist.m3u8": {
+     "ok": true,
+     "ms": 972,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://live.eltv.az/live/eltv/chunklist.m3u8": {
+     "ok": true,
+     "ms": 458,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "FTV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://stream.ftv.az/live/ftv.m3u8": {
+     "ok": true,
+     "ms": 469,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Xəzər TV": {
+   "ok": true,
+   "working": 2,
+   "total": 2,
+   "sources": {
+    "https://operativmm.az/tvs/xezer/stream/index.m3u8": {
+     "ok": true,
+     "ms": 434,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    },
+    "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c": {
+     "ok": true,
+     "ms": 538,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "GunAz TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c": {
+     "ok": true,
+     "ms": 528,
+     "checkedAt": "2026-12-17T10:37:17+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Show Plus TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://rtmp.showplus.tv/hls/myshow.m3u8": {
+     "ok": true,
+     "ms": 1695,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Vilayət TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://nl.livekadeh.com/hls2/vilayet.m3u8": {
+     "ok": true,
+     "ms": 711,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Son Ümid TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://cdn-sonumidtv.yayin.com.tr/sonumidtv/sonumidtv/chunklist.m3u8": {
+     "ok": true,
+     "ms": 1043,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Dünya TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://stream.dunyatv.az/live/dunyatv.m3u8": {
+     "ok": true,
+     "ms": 418,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Şirvan TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://a8.radyotelekom.com.tr/p/3326/hybrid/play.m3u8": {
+     "ok": true,
+     "ms": 808,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Kanal 65 Music": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://v2.catcast.tv/content/47437/seg-25409996-v1-a1/index.m3u8": {
+     "ok": true,
+     "ms": 744,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Now Music AZ": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://v2.catcast.tv/content/48694/seg-25410024-v1-a1/index.m3u8": {
+     "ok": true,
+     "ms": 761,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Ulduz Music AZ": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://v2.catcast.tv/content/50265/seg-25409976-v1-a1/index.m3u8": {
+     "ok": true,
+     "ms": 722,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Balacan TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://v2.catcast.tv/content/50634/seg-25745099-v1-a1/index.m3u8": {
+     "ok": true,
+     "ms": 765,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  },
+  "Zahra TV": {
+   "ok": true,
+   "working": 1,
+   "total": 1,
+   "sources": {
+    "https://ak.imamhussein.live/alzahratvlive/alzahra.smil/playlist.m3u8": {
+     "ok": true,
+     "ms": 1465,
+     "checkedAt": "2026-12-17T10:37:18+00:00",
+     "cors": true,
+     "http": 200
+    }
+   }
+  }
+ }
+}

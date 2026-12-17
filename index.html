@@ -5,6 +5,9 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>AzTV — Azərbaycan kanalları</title>
 <link rel="icon" href="icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon.png">
+<meta name="theme-color" content="#0b1220">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; background: #0b1220; color: #fff; font-family: "Segoe UI", Arial, sans-serif; overflow-x: hidden; }
@@ -25,6 +28,7 @@
   .name { margin-top: 12px; font-size: 21px; font-weight: 600; }
   .src-count { margin-top: 4px; font-size: 13px; color: #8fa6c4; }
   .epg-line { margin-top: 6px; font-size: 12px; color: #ffd47e; min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
+  #load-msg { padding: 10px 32px 20px 32px; color: #9fb3cc; font-size: 18px; }
 
   #player-view { position: fixed; inset: 0; background: #000; display: none; z-index: 10; }
   #player-view.active { display: block; }
@@ -55,7 +59,8 @@
       <p>Azərbaycan kanalları — canlı</p>
     </div>
   </header>
-  <div class="hint">Pult: <b>◀ ▶ ▲ ▼</b> naviqasiya · <b>OK</b> kanalı aç · Oynadılanda: <b>▲▼</b> kanal dəyiş · <b>◀▶</b> mənbə dəyiş · <b>OK</b> tam ekran · <b>Back</b> geri</div>
+  <div class="hint">Pult: <b>◀ ▶ ▲ ▼</b> naviqasiya · <b>OK</b> kanalı aç · <b>1–9</b> sürətli kanal · Oynadılanda: <b>▲▼</b> kanal dəyiş · <b>◀▶</b> mənbə dəyiş · <b>OK</b> tam ekran · <b>Back</b> geri</div>
+  <div id="load-msg">Kanallar yüklənir…</div>
   <div id="grid"></div>
 </div>
 
@@ -81,67 +86,34 @@
 <script src="hls.min.js"></script>
 <script>
 "use strict";
-/* Kanallar: hər kanalın bir neçə mənbəsi var (sources). Bir mənbə işləməsə
-   pleyer avtomatik növbəti mənbəyə keçir, hamısı işləməsə yenidən yoxlayır.
-   2026-12-16 yoxlanılıb: bütün mənbələr HTTPS + CORS qaytarır, segmentlər açılır. */
-var CHANNELS = [
-  { name: "Az TV", logo: "https://i.imgur.com/snBMMeH.png", sources: [
-      "https://operativmm.az/tvs/az/stream9/index.m3u8",
-      "https://str.yodacdn.net/azertv/index.m3u8" ] },
-  { name: "ATV (Azad TV)", logo: "https://upload.wikimedia.org/wikipedia/commons/e/e7/ATV_%282012-h.h.%29.png", sources: [
-      "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8" ] },
-  { name: "İctimai TV", logo: "https://upload.wikimedia.org/wikipedia/commons/thumb/4/43/%C4%B0ctimai_TV_%282021%29.png/120px-%C4%B0ctimai_TV_%282021%29.png", sources: [
-      "https://live.itv.az/itv.m3u8" ] },
-  { name: "Baku TV", logo: "https://upload.wikimedia.org/wikipedia/commons/3/3b/Baku_TV_%282018%29.png", sources: [
-      "https://rtmp.baku.tv/hls/bakutv.m3u8" ] },
-  { name: "Space TV", logo: "https://upload.wikimedia.org/wikipedia/commons/2/24/Space_TV_loqosu_%282023-h.h.%29.png", sources: [
-      "https://operativmm.az/tvs/space/stream8/index.m3u8" ] },
-  { name: "Real TV", logo: "https://i.imgur.com/e2KFL0R.png", sources: [
-      "https://operativmm.az/tvs/realtv/stream2/index.m3u8",
-      "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c" ] },
-  { name: "CBC Sport", logo: "https://upload.wikimedia.org/wikipedia/az/0/04/CBC_Sport_TV_loqo.png", sources: [
-      "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/playlist.m3u8",
-      "https://cbcsports-live.lg.mncdn.com/cbcsports_live/cbcsports/chunklist.m3u8",
-      "https://yayin2.canlitv.fun/live/cbcsport.stream/playlist.m3u8?hash=a69350e9f34de5a5d0e55b369c8ccaf3" ] },
-  { name: "Mədəniyyət TV", logo: "https://upload.wikimedia.org/wikipedia/commons/f/fc/M%C9%99d%C9%99niyy%C9%99t_TV_logo.png", sources: [
-      "https://str.yodacdn.net/medeniyyettele/index.m3u8" ] },
-  { name: "Kanal S", logo: "https://upload.wikimedia.org/wikipedia/commons/2/27/Kanal_S_%282022%29.png", sources: [
-      "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8" ] },
-  { name: "AzStar TV", logo: "https://i.imgur.com/di3XX5L.png", sources: [
-      "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8",
-      "https://live.livestreamtv.ca/azstar/amlst:azstar/tracks-v1a1/mono.m3u8" ] },
-  { name: "Ayaz TV", logo: "https://www.ayaztv.com/storage/assets/site_logo.png", sources: [
-      "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8",
-      "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/720p/720p.m3u8" ] },
-  { name: "Muz TV", logo: "https://i.imgur.com/CjySP1V.png", sources: [
-      "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8" ] },
-  { name: "MTV Azərbaycan", logo: "https://i.imgur.com/lSBMeBU.png", sources: [
-      "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8" ] },
-  { name: "EL TV", logo: "https://eltv.az/uploads/settings/eltv-logo67fb856149143.png", sources: [
-      "https://live.eltv.az/live/eltv/playlist.m3u8",
-      "https://live.eltv.az/live/eltv/chunklist.m3u8" ] },
-  { name: "FTV", logo: "https://ftv.az/assets/img/logo.png", sources: [
-      "https://stream.ftv.az/live/ftv.m3u8" ] },
-  { name: "Xəzər TV", logo: "https://yoda.az/logos/xazar.png", sources: [
-      "https://operativmm.az/tvs/xezer/stream/index.m3u8",
-      "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c" ] },
-  { name: "GunAz TV", logo: "https://gunaz.tv/frontend/images/logo.png", sources: [
-      "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c",
-      "https://tv.gunaz.tv/hls/live.m3u8" ] },
-  { name: "Show Plus TV", logo: "https://i.imgur.com/Je2DGSG.jpg", sources: [
-      "https://rtmp.showplus.tv/hls/myshow.m3u8" ] },
-  { name: "Vilayət TV", logo: "https://vilayet.tv/wp-content/uploads/elementor/thumbs/logo-q3w2md1uq54919jsrukh42u5of6s2bvckmvzabrtl0.png", sources: [
-      "https://nl.livekadeh.com/hls2/vilayet.m3u8" ] },
-  { name: "Son Ümid TV", logo: "https://sonumidtv.az/assets/img/og-sonumid-1200x630.jpg", sources: [
-      "https://cdn-sonumidtv.yayin.com.tr/sonumidtv/sonumidtv/chunklist.m3u8" ] },
-  { name: "Şirvan TV", logo: "https://yt3.googleusercontent.com/cy_Z_OQRyklqkg6c3aFZM7yAV8Ou4D2y0OU8TRps9Q3RxlyG1DgNghNI-fxzPlQtOku7_A_nJnA=s214-c-k-c0x00ffffff-no-rj", sources: [
-      "https://a8.radyotelekom.com.tr/p/3326/hybrid/play.m3u8" ] }
-];
-
+/* Kanallar channels.json-dan yüklənir; status.json işlək mənbələri önə çəkir.
+   Sayt tam statikdir (GitHub Pages) — TV yalnız internetlə işləyir. */
+var CHANNELS = [];
+var statusByChannel = {};
 var grid = document.getElementById("grid");
+var loadMsg = document.getElementById("load-msg");
 var cards = [];
 var epgEls = [];
 var focusIdx = 0;
+var playerActive = false;
+
+var LS_KEY = "aztv.state.v1";
+function loadState() {
+  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { return {}; }
+}
+function saveState(patch) {
+  try {
+    var st = loadState();
+    for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) st[k] = patch[k];
+    localStorage.setItem(LS_KEY, JSON.stringify(st));
+  } catch (e) {}
+}
+function getSavedVolume() {
+  var v = loadState().volume;
+  v = typeof v === "number" ? v : parseFloat(v);
+  if (!isFinite(v) || v <= 0) return 1;
+  return Math.max(0.05, Math.min(1, v));
+}
 
 function initialsOf(name) {
   var parts = name.replace(/TV/gi, "").trim().split(/\s+/).filter(Boolean);
@@ -149,38 +121,70 @@ function initialsOf(name) {
   return (s || name).slice(0, 3).toUpperCase();
 }
 
-CHANNELS.forEach(function (ch, i) {
-  var card = document.createElement("div");
-  card.className = "card" + (ch.logo ? "" : " no-logo");
-  card.setAttribute("tabindex", "-1");
-  var wrap = document.createElement("div");
-  wrap.className = "logo-wrap";
-  var init = document.createElement("div");
-  init.className = "initials";
-  init.textContent = initialsOf(ch.name);
-  wrap.appendChild(init);
-  if (ch.logo) {
-    var img = document.createElement("img");
-    img.src = ch.logo;
-    img.alt = ch.name;
-    img.loading = "lazy";
-    img.onerror = function () { card.classList.add("no-logo"); };
-    wrap.appendChild(img);
-  }
-  var nm = document.createElement("div");
-  nm.className = "name"; nm.textContent = ch.name;
-  var sc = document.createElement("div");
-  sc.className = "src-count";
-  sc.textContent = ch.type === "youtube" ? "YouTube canlı" : (ch.sources.length > 1 ? (ch.sources.length + " mənbə (avtomatik keçid)") : "canlı");
-  var epgEl = document.createElement("div");
-  epgEl.className = "epg-line";
-  card.appendChild(wrap); card.appendChild(nm); card.appendChild(sc); card.appendChild(epgEl);
-  epgEls.push(epgEl);
-  card.addEventListener("click", function () { openChannel(i); });
-  card.addEventListener("mouseover", function () { setFocus(i); });
-  grid.appendChild(card);
-  cards.push(card);
-});
+function channelStatus(name) {
+  return statusByChannel[name] || null;
+}
+
+function applyStatusOrder() {
+  CHANNELS.forEach(function (ch) {
+    var st = channelStatus(ch.name);
+    if (!st || !st.sources) return;
+    var ok = [], bad = [];
+    ch.sources.forEach(function (u) {
+      var r = st.sources[u];
+      if (r && r.ok) ok.push({ u: u, ms: r.ms || 0 });
+      else bad.push({ u: u });
+    });
+    ok.sort(function (a, b) { return a.ms - b.ms; });
+    var ordered = ok.concat(bad).map(function (x) { return x.u; });
+    if (ordered.length === ch.sources.length) ch.sources = ordered;
+  });
+}
+
+function buildCards() {
+  grid.innerHTML = "";
+  cards = [];
+  epgEls = [];
+  CHANNELS.forEach(function (ch, i) {
+    var card = document.createElement("div");
+    card.className = "card" + (ch.logo ? "" : " no-logo");
+    card.setAttribute("tabindex", "-1");
+    var wrap = document.createElement("div");
+    wrap.className = "logo-wrap";
+    var init = document.createElement("div");
+    init.className = "initials";
+    init.textContent = initialsOf(ch.name);
+    wrap.appendChild(init);
+    if (ch.logo) {
+      var img = document.createElement("img");
+      img.src = ch.logo;
+      img.alt = ch.name;
+      img.loading = "lazy";
+      img.onerror = function () { card.classList.add("no-logo"); };
+      wrap.appendChild(img);
+    }
+    var nm = document.createElement("div");
+    nm.className = "name"; nm.textContent = ch.name;
+    var sc = document.createElement("div");
+    sc.className = "src-count";
+    var st = channelStatus(ch.name);
+    if (ch.type === "youtube") sc.textContent = "YouTube canlı";
+    else if (st) {
+      sc.textContent = st.working + "/" + st.total + " mənbə işlək";
+      if (!st.working) sc.style.color = "#ff9c7e";
+    } else {
+      sc.textContent = ch.sources.length > 1 ? (ch.sources.length + " mənbə (avtomatik keçid)") : "canlı";
+    }
+    var epgEl = document.createElement("div");
+    epgEl.className = "epg-line";
+    card.appendChild(wrap); card.appendChild(nm); card.appendChild(sc); card.appendChild(epgEl);
+    epgEls.push(epgEl);
+    card.addEventListener("click", function () { openChannel(i); });
+    card.addEventListener("mouseover", function () { setFocus(i); });
+    grid.appendChild(card);
+    cards.push(card);
+  });
+}
 
 function gridCols() {
   if (!cards.length) return 1;
@@ -188,11 +192,82 @@ function gridCols() {
   return Math.max(1, Math.floor(grid.getBoundingClientRect().width / w));
 }
 function setFocus(i) {
+  if (!CHANNELS.length || !cards.length) return;
   focusIdx = Math.max(0, Math.min(CHANNELS.length - 1, i));
   cards.forEach(function (c, j) { c.classList.toggle("focused", j === focusIdx); });
-  cards[focusIdx].scrollIntoView({ block: "nearest" });
+  if (cards[focusIdx]) cards[focusIdx].scrollIntoView({ block: "nearest" });
 }
-setFocus(0);
+
+/* ---------------- Məlumat faylları (statik JSON) ---------------- */
+function fetchJson(url, cb) {
+  var xhr;
+  try { xhr = new XMLHttpRequest(); } catch (e) { cb(e); return; }
+  var sep = url.indexOf("?") >= 0 ? "&" : "?";
+  xhr.open("GET", url + sep + "t=" + Date.now(), true);
+  xhr.timeout = 9000;
+  xhr.onreadystatechange = function () {
+    if (xhr.readyState !== 4) return;
+    if (xhr.status >= 200 && xhr.status < 300) {
+      try { cb(null, JSON.parse(xhr.responseText)); } catch (e) { cb(e); }
+    } else {
+      cb(new Error("HTTP " + xhr.status));
+    }
+  };
+  xhr.onerror = function () { cb(new Error("network")); };
+  xhr.ontimeout = function () { cb(new Error("timeout")); };
+  try { xhr.send(); } catch (e) { cb(e); }
+}
+
+var channelsRetry = null;
+function loadChannels() {
+  loadMsg.style.display = "block";
+  loadMsg.textContent = "Kanallar yüklənir…";
+  fetchJson("channels.json", function (err, data) {
+    if (err || !data || !data.channels || !data.channels.length) {
+      loadMsg.textContent = "Kanallar yüklənmədi. İnternet bağlantısı yoxlanılır, yenidən cəhd edilir…";
+      clearTimeout(channelsRetry);
+      channelsRetry = setTimeout(loadChannels, 4000);
+      return;
+    }
+    CHANNELS = data.channels;
+    if (Object.keys(statusByChannel).length) applyStatusOrder();
+    loadMsg.style.display = "none";
+    buildCards();
+    var idx = 0;
+    var st = loadState();
+    if (st.lastId) {
+      for (var i = 0; i < CHANNELS.length; i++) {
+        if (CHANNELS[i].id === st.lastId) { idx = i; break; }
+      }
+    }
+    setFocus(idx);
+  });
+}
+
+var statusRetry = null;
+function loadStatus() {
+  fetchJson("status.json", function (err, data) {
+    if (err || !data || !data.channels) {
+      clearTimeout(statusRetry);
+      statusRetry = setTimeout(loadStatus, 30000);
+      return;
+    }
+    var t = Date.parse(data.updatedAt || "");
+    if (!isFinite(t) || Date.now() - t > 10 * 24 * 3600 * 1000) {
+      clearTimeout(statusRetry);
+      statusRetry = setTimeout(loadStatus, 30000);
+      return;
+    }
+    statusByChannel = data.channels;
+    applyStatusOrder();
+    if (CHANNELS.length && !playerActive) {
+      var keep = focusIdx;
+      buildCards();
+      setFocus(keep);
+    }
+  });
+}
+setTimeout(function () { loadChannels(); loadStatus(); }, 0);
 
 /* ---------------- Player ---------------- */
 var video = document.getElementById("video");
@@ -204,7 +279,6 @@ var ovTitle = document.getElementById("ov-title");
 var ovStatus = document.getElementById("ov-status");
 var spinner = document.getElementById("spinner");
 var ovButtons = Array.prototype.slice.call(document.querySelectorAll(".ov-btn"));
-var playerActive = false;
 var curChannel = 0;
 var curSource = 0;
 var hls = null;
@@ -225,15 +299,20 @@ function clearRetry() {
 }
 function resetAudio() {
   soundMutedByPolicy = false;
-  try { video.muted = false; video.volume = 1; video.playbackRate = 1; } catch (e) {}
+  try { video.muted = false; video.volume = getSavedVolume(); video.playbackRate = 1; } catch (e) {}
 }
 function unmuteNow() {
   soundMutedByPolicy = false;
   try {
     if (video.muted) video.muted = false;
-    if (video.volume < 1) video.volume = 1;
+    var sv = getSavedVolume();
+    if (video.volume !== sv) video.volume = sv;
   } catch (e) {}
 }
+video.addEventListener("volumechange", function () {
+  if (video.muted) return;
+  if (video.volume > 0) saveState({ volume: Math.round(video.volume * 100) / 100 });
+});
 
 function showOverlay() {
   overlay.classList.remove("hidden");
@@ -384,7 +463,7 @@ function nextSource(msg) {
 function tryPlay() {
   if (!playerActive) return;
   soundMutedByPolicy = false;
-  try { video.muted = false; video.volume = 1; } catch (e) {}
+  try { video.muted = false; video.volume = getSavedVolume(); } catch (e) {}
   var p = video.play();
   if (p && p.catch) {
     p.catch(function () {
@@ -406,7 +485,7 @@ function tryPlay() {
 
 video.addEventListener("playing", function () {
   spinner.style.display = "none";
-  if (!soundMutedByPolicy) { try { video.muted = false; if (video.volume < 1) video.volume = 1; } catch (e) {} }
+  if (!soundMutedByPolicy) { try { video.muted = false; video.volume = getSavedVolume(); } catch (e) {} }
   setStatus("Canlı · Mənbə " + (curSource + 1) + " / " + CHANNELS[curChannel].sources.length);
   lastPlayTime = video.currentTime; lastProgressAt = Date.now();
 });
@@ -450,6 +529,7 @@ function openChannel(i) {
   curSource = 0;
   cycleCount = 0;
   clearRetry();
+  saveState({ lastId: CHANNELS[i].id || "", lastIndex: i });
   playerActive = true;
   resetAudio();
   playerView.classList.add("active");
@@ -479,6 +559,7 @@ function closePlayer() {
 
 function switchChannel(dir) {
   curChannel = (curChannel + dir + CHANNELS.length) % CHANNELS.length;
+  saveState({ lastId: CHANNELS[curChannel].id || "", lastIndex: curChannel });
   curSource = 0;
   cycleCount = 0;
   clearRetry();
@@ -519,17 +600,27 @@ document.addEventListener("keydown", function (e) {
   }
 
   if (!playerActive) {
+    if (k >= "1" && k <= "9") {
+      var n0 = parseInt(k, 10) - 1;
+      if (n0 < CHANNELS.length) { e.preventDefault(); openChannel(n0); }
+      return;
+    }
     if (k === "ArrowRight") { e.preventDefault(); setFocus(focusIdx + 1); }
     else if (k === "ArrowLeft") { e.preventDefault(); setFocus(focusIdx - 1); }
     else if (k === "ArrowDown") { e.preventDefault(); setFocus(focusIdx + gridCols()); }
     else if (k === "ArrowUp") { e.preventDefault(); setFocus(focusIdx - gridCols()); }
-    else if (k === "Enter" || k === " " || k === "Spacebar") { e.preventDefault(); openChannel(focusIdx); }
+    else if (k === "Enter" || k === " " || k === "Spacebar") { e.preventDefault(); if (CHANNELS.length) openChannel(focusIdx); }
     else if (isBackKey(e)) { /* ana səhifədə Back heç nə etmir */ }
     return;
   }
 
   /* player rejimi */
   if (isBackKey(e)) { e.preventDefault(); closePlayer(); return; }
+  if (k >= "1" && k <= "9") {
+    var n1 = parseInt(k, 10) - 1;
+    if (n1 < CHANNELS.length) { e.preventDefault(); openChannel(n1); }
+    return;
+  }
   if (overlay.classList.contains("hidden") &&
       (k === "ArrowDown" || k === "ArrowUp" || k === "ArrowLeft" || k === "ArrowRight" || k === "Enter")) {
     showOverlay();
@@ -547,7 +638,7 @@ document.addEventListener("keydown", function (e) {
   else if (k === "m" || k === "M") { video.muted = !video.muted; }
   showOverlay();
 });
-/* ---------------- EPG (epg.json: epg.today-dan həftəlik süzülmüş) ---------------- */
+/* ---------------- EPG (epg.json: operativmm + epg.today + epg.iptvx.one) ---------------- */
 var EPG = null;
 function fmtTime(ms) { var d = new Date(ms); var h = d.getHours(), m = d.getMinutes(); return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
 function epgNowNext(name) {
@@ -576,16 +667,15 @@ function renderEpg() {
   }
 }
 (function loadEpg() {
-  var xhr = new XMLHttpRequest();
-  xhr.open("GET", "epg.json", true);
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState === 4 && xhr.status === 200) {
-      try { EPG = JSON.parse(xhr.responseText); renderEpg(); } catch (e) {}
-    }
-  };
-  xhr.send();
+  fetchJson("epg.json", function (err, data) {
+    if (!err && data) { EPG = data; renderEpg(); }
+  });
 })();
 setInterval(renderEpg, 60000);
+
+if ("serviceWorker" in navigator) {
+  try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
+}
 
 </script>
 </body>

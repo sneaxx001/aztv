@@ -1,0 +1,16 @@
+{
+  "name": "AzTV — Azərbaycan kanalları",
+  "short_name": "AzTV",
+  "description": "Azərbaycan kanalları canlı: Az TV, ATV, İctimai, ARB, CBC Sport və digərləri.",
+  "lang": "az",
+  "start_url": "./",
+  "scope": "./",
+  "display": "fullscreen",
+  "orientation": "landscape",
+  "background_color": "#0b1220",
+  "theme_color": "#0b1220",
+  "icons": [
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "any" },
+    { "src": "icon.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
