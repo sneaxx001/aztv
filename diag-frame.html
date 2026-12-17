@@ -1,0 +1,226 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>AzTV iframe TV testi</title>
+<style>
+  html, body { margin: 0; background: #081018; color: #d8e6f2; font: 14px/1.3 monospace; }
+  #frame { display: block; width: 100%; height: 620px; border: 0; background: #000; }
+  #log { white-space: pre-wrap; word-break: break-word; padding: 8px 12px; margin: 0; font-size: 12px; }
+</style>
+</head>
+<body>
+<iframe id="frame"></iframe>
+<pre id="log">Başladı…</pre>
+<script>
+(function () {
+  "use strict";
+  var logEl = document.getElementById("log");
+  var frame = document.getElementById("frame");
+  var report = { at: new Date().toISOString(), href: location.href, ua: navigator.userAgent, steps: [] };
+  function cap(v, n) {
+    if (v === undefined) return "(undefined)";
+    if (v === null) return null;
+    if (typeof v === "string") return v.length > n ? v.slice(0, n) + "…(" + v.length + ")" : v;
+    if (typeof v === "number" || typeof v === "boolean") return v;
+    try { var s = JSON.stringify(v); return s.length > n ? s.slice(0, n) + "…(" + s.length + ")" : s; }
+    catch (e) { return String(v).slice(0, n); }
+  }
+  function sleep(ms) { return new Promise(function (r) { setTimeout(r, ms); }); }
+  function show() { try { logEl.textContent = JSON.stringify(report, null, 1); } catch (e) {} }
+  function log(step, data) {
+    var entry = { t: new Date().toISOString().slice(11, 23), step: step };
+    if (data !== undefined) entry.data = data;
+    report.steps.push(entry);
+    show();
+  }
+  function b64url(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+  var sent = false;
+  function send(tag) {
+    if (sent) return;
+    sent = true;
+    report.sendTag = tag;
+    report.bytes = JSON.stringify(report).length;
+    show();
+    try {
+      location.href = "http://192.168.100.48:8099/collect?src=frame-" + tag + "&d=" + b64url(report);
+    } catch (e) {
+      report.navError = String(e);
+      show();
+    }
+  }
+  setTimeout(function () { log("failsafe"); send("failsafe"); }, 54000);
+
+  function bufferedRanges(v) {
+    var out = [];
+    try {
+      for (var i = 0; i < v.buffered.length; i++) out.push([+v.buffered.start(i).toFixed(2), +v.buffered.end(i).toFixed(2)]);
+    } catch (e) {}
+    return out;
+  }
+
+  function snap(label) {
+    var w = frame.contentWindow, d = frame.contentDocument;
+    var st = {};
+    try { st = JSON.parse(w.localStorage.getItem("aztv.state.v1") || "{}"); } catch (e) { st = { error: String(e) }; }
+    var v = w.video;
+    var chs = w.CHANNELS || [];
+    var cur = chs[w.curChannel] || null;
+    var statusText = "";
+    try { statusText = d.getElementById("ov-status").textContent; } catch (e) {}
+    var msgText = "";
+    try { msgText = d.getElementById("load-msg").textContent; } catch (e) {}
+    var overlayCls = "";
+    try { overlayCls = d.getElementById("overlay").className; } catch (e) {}
+    var playerCls = "";
+    try { playerCls = d.getElementById("player-view").className; } catch (e) {}
+    var out = {
+      label: label,
+      at: new Date().toISOString(),
+      url: frame.contentWindow.location.href,
+      channels: chs.length,
+      cards: (w.cards || []).length,
+      statusKeys: Object.keys(w.statusByChannel || {}).length,
+      focusIdx: w.focusIdx,
+      focusName: (chs[w.focusIdx] || {}).name || null,
+      playerActive: w.playerActive,
+      curChannel: w.curChannel,
+      curSource: w.curSource,
+      curName: cur ? cur.name : null,
+      curType: cur ? cur.type : null,
+      totalSources: cur && cur.sources ? cur.sources.length : 0,
+      hlsActive: !!w.hls,
+      statusText: statusText,
+      loadMsg: msgText,
+      overlayClass: overlayCls,
+      playerClass: playerCls,
+      localStorage: st,
+      video: v ? {
+        src: cap(v.currentSrc || v.src || "", 240),
+        readyState: v.readyState,
+        networkState: v.networkState,
+        paused: v.paused,
+        ended: v.ended,
+        currentTime: +Number(v.currentTime || 0).toFixed(2),
+        duration: isFinite(v.duration) ? +Number(v.duration).toFixed(2) : String(v.duration),
+        videoWidth: v.videoWidth,
+        videoHeight: v.videoHeight,
+        muted: v.muted,
+        volume: +Number(v.volume || 0).toFixed(2),
+        error: v.error ? { code: v.error.code, message: v.error.message } : null,
+        buffered: bufferedRanges(v)
+      } : null
+    };
+    log(label, out);
+    return out;
+  }
+
+  function dispatchKey(key, code, keyCode) {
+    var d = frame.contentDocument, w = frame.contentWindow;
+    try { w.focus(); } catch (e) {}
+    try { d.body.focus(); } catch (e) {}
+    var ev = new w.KeyboardEvent("keydown", { key: key, code: code, keyCode: keyCode, which: keyCode, bubbles: true, cancelable: true });
+    try { Object.defineProperty(ev, "keyCode", { get: function () { return keyCode; } }); } catch (e) {}
+    try { Object.defineProperty(ev, "which", { get: function () { return keyCode; } }); } catch (e) {}
+    d.dispatchEvent(ev);
+    log("dispatchKey " + key + "/" + keyCode + " dispatch=" + ev.defaultPrevented);
+  }
+
+  async function waitFor(pred, timeoutMs, stepMs) {
+    var t0 = Date.now();
+    while (Date.now() - t0 < timeoutMs) {
+      try { if (pred()) return true; } catch (e) {}
+      await sleep(stepMs || 250);
+    }
+    return false;
+  }
+
+  async function main() {
+    var loaded = false;
+    var loadP = new Promise(function (resolve) {
+      frame.addEventListener("load", function () { loaded = true; resolve(); });
+      setTimeout(resolve, 12000);
+    });
+    frame.src = "./?frame=" + Date.now();
+    await loadP;
+    log("iframe load", { loaded: loaded });
+    var ok = await waitFor(function () {
+      var w = frame.contentWindow;
+      return w && w.CHANNELS && w.CHANNELS.length > 0 && w.cards && w.cards.length > 0;
+    }, 15000, 300);
+    log("channels loaded", { ok: ok });
+    if (!ok) { snap("load-failed"); send("load-failed"); return; }
+    await sleep(2500);
+    report.states = [];
+    report.states.push(snap("initial"));
+
+    dispatchKey("1", "Digit1", 49);
+    await sleep(6000);
+    report.states.push(snap("after-key1"));
+
+    dispatchKey("ArrowDown", "ArrowDown", 40);
+    await sleep(5000);
+    report.states.push(snap("after-arrowdown"));
+
+    dispatchKey("ArrowUp", "ArrowUp", 38);
+    await sleep(4000);
+    report.states.push(snap("after-arrowup"));
+
+    dispatchKey("5", "Digit5", 53);
+    await sleep(6000);
+    report.states.push(snap("after-key5"));
+
+    dispatchKey("ArrowRight", "ArrowRight", 39);
+    await sleep(4000);
+    report.states.push(snap("after-arrowright"));
+
+    // Volume memory: set video volume, verify localStorage, reload site and re-open key 1.
+    try {
+      var w = frame.contentWindow;
+      w.video.volume = 0.37;
+      await sleep(600);
+      report.volumeTest = { afterSet: JSON.parse(w.localStorage.getItem("aztv.state.v1") || "{}").volume };
+      log("volume set 0.37", report.volumeTest);
+    } catch (e) { report.volumeTest = { error: String(e) }; }
+    dispatchKey("Escape", "Escape", 27);
+    await sleep(800);
+    report.states.push(snap("after-escape"));
+
+    frame.src = "./?frame=reload&t=" + Date.now();
+    await waitFor(function () {
+      var w = frame.contentWindow;
+      return w && w.CHANNELS && w.CHANNELS.length > 0 && w.cards && w.cards.length > 0 && w.location.search.indexOf("reload") >= 0;
+    }, 12000, 300);
+    await sleep(1500);
+    report.states.push(snap("after-reload"));
+    dispatchKey("1", "Digit1", 49);
+    await sleep(4500);
+    report.states.push(snap("after-reload-key1"));
+
+    // Restore volume to 1.0 on the page so the TV is left at normal volume.
+    try {
+      if (frame.contentWindow && frame.contentWindow.video) {
+        frame.contentWindow.video.volume = 1;
+        await sleep(400);
+        report.volumeTest.restored = JSON.parse(frame.contentWindow.localStorage.getItem("aztv.state.v1") || "{}").volume;
+      }
+    } catch (e) {}
+
+    report.states.push(snap("final"));
+    send("done");
+  }
+
+  main().catch(function (e) {
+    report.fatal = String(e && e.stack || e);
+    log("fatal");
+    send("fatal");
+  });
+})();
+</script>
+</body>
+</html>
