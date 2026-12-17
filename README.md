@@ -10,7 +10,9 @@ məlumatlar GitHub Actions ilə avtomatik yenilənir.
 
 - `index.html` — tətbiq (kanal şəbəkəsi, HLS oynadıcı, EPG, səs/kanal yaddaşı, PWA)
 - `channels.json` — 29 kanal və 42 canlı HLS mənbəyi (loqolar daxil)
-- `status.json` — mənbələrin avtomatik sağlamlıq yoxlaması nəticəsi
+- `status.json` — mənbələrin avtomatik sağlamlıq yoxlaması nəticəsi (GitHub Actions
+  xarici IP-dən yoxlayır; bəzi Azərbaycan/Türkiyə mənbələri oradan 403 verə bilər,
+  ona görə sayt onları silmir, yalnız işlək görünənləri önə çəkir və hamısını yenə sınayır)
 - `epg.json` — teleproqram (bir neçə mənbədən birləşdirilmiş)
 - `manifest.webmanifest`, `sw.js`, `icon.png` — PWA / oflayn qabıq
 - `scripts/check_sources.py` — hər mənbəyi manifest → variant → seqment sonunadək yoxlayır

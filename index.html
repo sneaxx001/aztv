@@ -169,9 +169,8 @@ function buildCards() {
     sc.className = "src-count";
     var st = channelStatus(ch.name);
     if (ch.type === "youtube") sc.textContent = "YouTube canlı";
-    else if (st) {
-      sc.textContent = st.working + "/" + st.total + " mənbə işlək";
-      if (!st.working) sc.style.color = "#ff9c7e";
+    else if (st && st.working > 0) {
+      sc.textContent = st.working + "/" + st.total + " mənbə təsdiqlənib";
     } else {
       sc.textContent = ch.sources.length > 1 ? (ch.sources.length + " mənbə (avtomatik keçid)") : "canlı";
     }

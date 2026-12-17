@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: aztv-data-update
+  cancel-in-progress: false
+
 jobs:
   sources:
     runs-on: ubuntu-latest
@@ -27,5 +31,6 @@ jobs:
             echo "status.json unchanged"
           else
             git commit -m "Mənbələr yoxlanıldı (avtomatik)"
+            git pull --rebase origin main
             git push
           fi

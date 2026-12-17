@@ -8,6 +8,10 @@ on:
 permissions:
   contents: write
 
+concurrency:
+  group: aztv-data-update
+  cancel-in-progress: false
+
 jobs:
   epg:
     runs-on: ubuntu-latest
@@ -27,5 +31,6 @@ jobs:
             echo "epg.json unchanged"
           else
             git commit -m "EPG yeniləndi (avtomatik)"
+            git pull --rebase origin main
             git push
           fi
