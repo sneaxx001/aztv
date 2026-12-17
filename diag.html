@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="az">
+<head>
+<meta charset="utf-8">
+<title>AzTV diaqnostika</title>
+<style>
+  html, body { margin: 0; background: #081018; color: #d8e6f2; font: 16px/1.35 monospace; }
+  pre { white-space: pre-wrap; word-break: break-word; padding: 12px; margin: 0; }
+</style>
+</head>
+<body>
+<pre id="out">Diaqnostika başladı…</pre>
+<script>
+(function () {
+  "use strict";
+  var out = document.getElementById("out");
+  var report = { at: new Date().toISOString(), href: location.href, ua: navigator.userAgent };
+
+  function cap(v, n) {
+    if (v === undefined) return "(undefined)";
+    if (v === null) return null;
+    if (typeof v === "string") return v.length > n ? v.slice(0, n) + "…(" + v.length + ")" : v;
+    if (typeof v === "number" || typeof v === "boolean") return v;
+    try {
+      var s = JSON.stringify(v);
+      return s.length > n ? s.slice(0, n) + "…(" + s.length + ")" : s;
+    } catch (e) {
+      return String(v).slice(0, n);
+    }
+  }
+
+  function callNoArg(obj, name, n) {
+    try {
+      var f = obj ? obj[name] : undefined;
+      if (typeof f !== "function") return { absent: true };
+      var v = f.call(obj);
+      if (v && typeof v.then === "function") return Promise.resolve(v).then(function (x) { return cap(x, n); }).catch(function (e) { return "REJECT " + e; });
+      return cap(v, n);
+    } catch (e) {
+      return "THROW " + e;
+    }
+  }
+
+  function b64url(obj) {
+    var bytes = new TextEncoder().encode(JSON.stringify(obj));
+    var bin = "";
+    for (var i = 0; i < bytes.length; i++) bin += String.fromCharCode(bytes[i]);
+    return btoa(bin).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+  }
+
+  function pageOut(label) {
+    try { out.textContent = label + "\n" + JSON.stringify(report, null, 1); } catch (e) {}
+  }
+
+  async function main() {
+    report.secureContext = window.isSecureContext;
+    report.screen = { w: screen.width, h: screen.height, dpr: window.devicePixelRatio };
+    report.navigator = {
+      platform: navigator.platform, language: navigator.language,
+      languages: (navigator.languages || []).join(","),
+      hardwareConcurrency: navigator.hardwareConcurrency,
+      deviceMemory: navigator.deviceMemory, maxTouchPoints: navigator.maxTouchPoints
+    };
+
+    // 1. Discover exposed TV bridge globals
+    var names = Object.keys(window).filter(function (k) {
+      return /^(Hisense_|WebSDK_|HiUtils_|TvInfo_|vowOS$)/.test(k) ||
+             /storage|disk|emmc|space|memory|meminfo/i.test(k);
+    });
+    report.globals = names.map(function (k) {
+      var t = typeof window[k];
+      var extra = "";
+      if (t === "function") extra = "(" + String(window[k].length) + ")";
+      return k + ":" + t + extra;
+    });
+
+    // 2. Call all zero-arg Hisense_* / WebSDK_* getters (read-only getters on VIDAA)
+    report.hisense = {};
+    var hnames = Object.keys(window).filter(function (k) {
+      return /^(Hisense_Get|Hisense_Is|Hisense_Has|WebSDK_Get|WebSDK_get)/.test(k) && typeof window[k] === "function";
+    });
+    for (var i = 0; i < hnames.length; i++) {
+      var nm = hnames[i];
+      try {
+        var r = window[nm]();
+        if (r && typeof r.then === "function") r = await r;
+        report.hisense[nm] = cap(r, 3000);
+      } catch (e) { report.hisense[nm] = "THROW " + e; }
+    }
+
+    // 3. vowOS / tvinfo surface
+    report.vowOS = {};
+    try {
+      if (window.vowOS) {
+        report.vowOS.keys = Object.keys(window.vowOS);
+        if (window.vowOS.service) report.vowOS.serviceKeys = Object.keys(window.vowOS.service);
+        if (window.vowOS.tvinfo) {
+          var tv = window.vowOS.tvinfo;
+          report.vowOS.tvinfoKeys = Object.keys(tv);
+          report.vowOS.tvinfoMethods = {};
+          var candidates = ["getOSVersion", "getFirmwareVersion", "getDeviceInfo", "getSystemInfo",
+            "getStorageInfo", "getStorage", "getStorageSpace", "getDiskInfo", "getEmmcInfo",
+            "getMemInfo", "getMemoryInfo", "getFreeSpace", "getTotalSpace", "getVolumeInfo",
+            "getPartitionInfo", "getHardwareInfo", "getCapacity", "getAppInfo", "getVersion"];
+          for (var c = 0; c < candidates.length; c++) {
+            report.vowOS.tvinfoMethods[candidates[c]] = await callNoArg(tv, candidates[c], 3000);
+          }
+        }
+      } else {
+        report.vowOS = "(no vowOS)";
+      }
+    } catch (e) { report.vowOS.error = String(e); }
+
+    // 4. Browser storage estimate (site + PWA cache quota/usage)
+    report.storage = {};
+    try {
+      if (navigator.storage && navigator.storage.estimate) {
+        var est = await navigator.storage.estimate();
+        report.storage.estimate = est;
+        if (est && typeof est.quota === "number") {
+          report.storage.estimateMB = { usage: +(est.usage / 1048576).toFixed(3), quotaMB: +(est.quota / 1048576).toFixed(2) };
+        }
+      }
+      if (navigator.storage && navigator.storage.persisted) {
+        report.storage.persisted = await navigator.storage.persisted();
+      }
+    } catch (e) { report.storage.estimateError = String(e); }
+
+    // 5. CacheStorage contents and exact body sizes
+    report.caches = [];
+    try {
+      if (window.caches) {
+        var cnames = await caches.keys();
+        for (var ci = 0; ci < cnames.length; ci++) {
+          var cn = cnames[ci];
+          var cache = await caches.open(cn);
+          var reqs = await cache.keys();
+          var total = 0;
+          var entries = [];
+          for (var ri = 0; ri < reqs.length; ri++) {
+            var req = reqs[ri];
+            var res = await cache.match(req, { ignoreSearch: true });
+            var bytes = -1, cl = null;
+            if (res) {
+              cl = res.headers.get("content-length");
+              try { var ab = await res.clone().arrayBuffer(); bytes = ab.byteLength; } catch (e) {}
+            }
+            if (bytes > 0) total += bytes;
+            entries.push({ url: req.url, bytes: bytes, contentLength: cl });
+          }
+          report.caches.push({ name: cn, totalBytes: total, totalMB: +(total / 1048576).toFixed(4), entries: entries });
+        }
+      }
+    } catch (e) { report.cacheError = String(e); }
+
+    // 6. localStorage contents/sizes
+    report.localStorage = {};
+    try {
+      for (var li = 0; li < localStorage.length; li++) {
+        var lk = localStorage.key(li);
+        var lv = localStorage.getItem(lk) || "";
+        report.localStorage[lk] = { chars: lv.length, preview: lv.slice(0, 500) };
+      }
+    } catch (e) { report.localStorageError = String(e); }
+
+    // 7. IndexedDB databases
+    try {
+      if (indexedDB && indexedDB.databases) report.idb = await indexedDB.databases();
+    } catch (e) { report.idbError = String(e); }
+
+    // 8. JS heap
+    try { if (performance && performance.memory) report.jsHeap = performance.memory; } catch (e) {}
+
+    // 9. Read-only hiutils file reads: mounts/partitions/meminfo and sysfs sizes
+    report.files = {};
+    var paths = [
+      "../proc/mounts",
+      "../proc/partitions",
+      "../proc/meminfo",
+      "../proc/uptime",
+      "../sys/block/mmcblk0/size",
+      "../proc/self/status"
+    ];
+    for (var pi = 0; pi < paths.length; pi++) {
+      var p = paths[pi];
+      var one = {};
+      try {
+        if (typeof HiUtils_createRequest === "function") {
+          var hr = HiUtils_createRequest("fileRead", { path: [p], mode: 6 });
+          one.HiUtils = cap(hr, 5000);
+        }
+      } catch (e) { one.HiUtils = "THROW " + e; }
+      try {
+        if (window.vowOS && vowOS.service && typeof vowOS.service.syncExecute === "function") {
+          var vr = await Promise.resolve(vowOS.service.syncExecute("hiutils", { api: "fileRead", args: { mode: 6, path: [p] } }));
+          one.vowOS = cap(vr, 5000);
+        }
+      } catch (e) { one.vowOS = "THROW " + e; }
+      report.files[p] = one;
+    }
+
+    // 10. Try extra read-only TV info service API names
+    report.tvinfoCalls = {};
+    var apiTries = ["getStorageInfo", "getStorage", "getStorageSpace", "getDiskInfo",
+      "getEmmcInfo", "getMemInfo", "getSystemInfo", "getDeviceInfo", "getFreeSpace",
+      "getTotalSpace", "getVolumeInfo", "getPartitionInfo", "getDirUsage", "getHardwareInfo"];
+    for (var ti = 0; ti < apiTries.length; ti++) {
+      var an = apiTries[ti];
+      try {
+        if (window.vowOS && vowOS.service && typeof vowOS.service.syncExecute === "function") {
+          var tr = await Promise.resolve(vowOS.service.syncExecute("tvinfo", { api: an, args: {} }));
+          report.tvinfoCalls[an] = cap(tr, 1000);
+        }
+      } catch (e) { report.tvinfoCalls[an] = "THROW " + e; }
+    }
+
+    pageOut("Hesabat hazırdır, göndərilir…");
+    var payload = JSON.stringify(report);
+    report.bytes = payload.length;
+    var encoded = b64url(report);
+
+    // Attempt 1: no-cors POST (works if the browser permits https -> private-IP http)
+    try {
+      fetch("http://192.168.100.48:8099/collect", {
+        method: "POST", mode: "no-cors", headers: { "Content-Type": "text/plain" }, body: payload
+      }).catch(function () {});
+    } catch (e) {}
+    // Attempt 2: sendBeacon
+    try { navigator.sendBeacon("http://192.168.100.48:8099/collect", payload); } catch (e) {}
+    // Attempt 3: image beacon
+    try { (new Image()).src = "http://192.168.100.48:8099/beacon?d=" + encoded; } catch (e) {}
+    // Attempt 4: top-level navigation to local LAN collector (allowed from https)
+    setTimeout(function () {
+      location.href = "http://192.168.100.48:8099/collect?d=" + encoded;
+    }, 700);
+  }
+
+  main().catch(function (e) {
+    report.fatal = String(e && e.stack || e);
+    pageOut("XƏTA");
+    var encoded = b64url(report);
+    setTimeout(function () { location.href = "http://192.168.100.48:8099/collect?d=" + encoded; }, 500);
+  });
+})();
+</script>
+</body>
+</html>
