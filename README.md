@@ -79,9 +79,10 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   - `--no-hash` ilə işləyir: **hash yeniləməsi yalnız Azərbaycan IP-dən əl ilə
     edilir**, çünki `canlitv.com` regiona görə fərqli hash qaytarır və ABŞ-dan
     alınan hash Azərbaycanda 403 verir;
-  - `--carry-geo` ilə işləyir: mənbə 401/403/451 (geo-blok) alsa və əvvəlki
-    `status.json`-da həmin URL üçün 72 saatdan təzə real `ok` nəticə varsa, o
-    nəticə `carried: true` ilə saxlanılır (köhnə `checkedAt` dəyişmir).
+  - `--carry-geo` ilə işləyir: mənbə 401/403/451 (geo-blok) və ya şəbəkə/timeout
+    xətası alsa və əvvəlki `status.json`-da həmin URL üçün 72 saatdan təzə real
+    `ok` nəticə varsa, o nəticə `carried: true` ilə saxlanılır (köhnə
+    `checkedAt` dəyişmir).
   Nəticədə `channels.json` avtomatik dəyişmir, `status.json` isə geo-blok
   səbəbilə yanlış mənfi nəticələrlə Azərbaycandan alınmış təzə statusu
   korlamır.

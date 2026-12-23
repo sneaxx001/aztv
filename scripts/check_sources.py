@@ -768,10 +768,16 @@ def main():
         now_ts = time.time()
 
         def geo_suspect(res):
+            """Runner-dən geo-blok / şəbəkə maneəsi ola biləcək xətalar."""
             if res.get("http") in (401, 403, 451):
                 return True
             err = res.get("error") or ""
-            return bool(re.search(r"HTTP (401|403|451)\b", err))
+            if re.search(r"HTTP (401|403|451)\b", err):
+                return True
+            # DNS/bağlantı/timeout xətaları (məs. GH runner-dən region hostlarına)
+            return bool(re.match(r"^(URLError|TimeoutError|socket\.timeout|IncompleteRead|"
+                                 r"ConnectionResetError|ConnectionRefusedError|RemoteDisconnected|"
+                                 r"ssl\.|http\.client\.)", err))
 
         for u, res in results.items():
             if res.get("ok") or not geo_suspect(res):

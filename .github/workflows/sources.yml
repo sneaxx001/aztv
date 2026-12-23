@@ -34,7 +34,7 @@ jobs:
           if git diff --cached --quiet; then
             echo "channels.json və status.json dəyişməyib"
           else
-            git commit -m "Mənbələr yoxlanıldı, hash-lər yeniləndi (avtomatik)"
+            git commit -m "Mənbələr yoxlanıldı (avtomatik)"
             git pull --rebase origin main
             git push || (sleep 5; git pull --rebase origin main; git push)
           fi

@@ -143,10 +143,14 @@
       var ok = [], bad = [];
       ch.sources.forEach(function (u) {
         var r = st.sources[u];
-        if (r && r.ok) ok.push({ u: u, ms: r.ms || 0 });
-        else bad.push({ u: u });
+        if (r && r.ok) {
+          /* Yüksək gecikməli PDT mənbələri (məs. rəsmi atv.az axını ~30 san)
+             aşağı gecikməli mənbələrdən sonra gəlsin; qalanlarda sürətə görə. */
+          var cls = (r.pdtFuture || typeof r.pdtLag !== "number" || r.pdtLag <= 12) ? 0 : 1;
+          ok.push({ u: u, cls: cls, ms: r.ms || 0 });
+        } else bad.push({ u: u });
       });
-      ok.sort(function (a, b) { return a.ms - b.ms; });
+      ok.sort(function (a, b) { return (a.cls - b.cls) || (a.ms - b.ms); });
       var ordered = ok.concat(bad).map(function (x) { return x.u; });
       if (ordered.length === ch.sources.length) ch.sources = ordered;
     });
