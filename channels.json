@@ -1,12 +1,12 @@
 {
-  "updatedAt": "2026-12-23T02:48:07Z",
+  "updatedAt": "2026-12-22T18:06:05Z",
   "channels": [
     {
       "id": "aztv",
       "name": "Az TV",
       "logo": "https://i.imgur.com/snBMMeH.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/aztv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/aztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/az-tv"
     },
@@ -42,7 +42,7 @@
       "name": "Space TV",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/2/24/Space_TV_loqosu_%282023-h.h.%29.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/spacetv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/spacetv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/space-tv"
     },
@@ -51,7 +51,7 @@
       "name": "Real TV",
       "logo": "https://i.imgur.com/e2KFL0R.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/real-tv"
     },
@@ -69,7 +69,7 @@
       "name": "Mədəniyyət TV",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/f/fc/M%C9%99d%C9%99niyy%C9%99t_TV_logo.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/medeniyettv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/medeniyettv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/medeniyet-tv"
     },
@@ -78,7 +78,7 @@
       "name": "Kanal S",
       "logo": "https://upload.wikimedia.org/wikipedia/commons/2/27/Kanal_S_%282022%29.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/kanals.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9",
+        "https://yayin2.canlitv.fun/live/kanals.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c",
         "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8"
       ],
       "canlitv": "/kanal-s-azerbaycan"
@@ -97,7 +97,7 @@
       "name": "ARB",
       "logo": "https://yoda.az/logos/arb.svg",
       "sources": [
-        "https://yayin2.canlitv.fun/live/arb.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/arb.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/arb-tv"
     },
@@ -106,7 +106,7 @@
       "name": "ARB 24",
       "logo": "https://i.imgur.com/mtvIFyq.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/arb24.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/arb24.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/arb-24-tv"
     },
@@ -155,7 +155,7 @@
       "name": "Xəzər TV",
       "logo": "https://yoda.az/logos/xazar.png",
       "sources": [
-        "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/xezer-tv"
     },
@@ -165,7 +165,7 @@
       "logo": "https://gunaz.tv/frontend/images/logo.png",
       "sources": [
         "https://tv.gunaz.tv/hls/live.m3u8",
-        "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/gunaz-tv"
     },
@@ -199,7 +199,7 @@
       "logo": "https://upload.wikimedia.org/wikipedia/az/5/5d/D%C3%BCnya_TV_%282019-h.h.%29.png",
       "sources": [
         "https://stream.dunyatv.az/live/dunyatv.m3u8",
-        "https://yayin2.canlitv.fun/live/dunyatv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/dunyatv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/dunyatv-az"
     },
@@ -257,7 +257,7 @@
       "logo": "",
       "canlitv": "/mtv-azerbaijan",
       "sources": [
-        "https://yayin2.canlitv.fun/live/mtv.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/mtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ]
     },
     {
@@ -266,7 +266,7 @@
       "logo": "",
       "canlitv": "/arb-gunes-tv",
       "sources": [
-        "https://yayin2.canlitv.fun/live/arbgunes.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/arbgunes.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ]
     },
     {
@@ -275,7 +275,7 @@
       "logo": "",
       "canlitv": "/cbc-tv",
       "sources": [
-        "https://yayin2.canlitv.fun/live/cbc.stream/playlist.m3u8?hash=095cab88ef856b2931d0b2667c8dc7d9"
+        "https://yayin2.canlitv.fun/live/cbc.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ]
     }
   ]

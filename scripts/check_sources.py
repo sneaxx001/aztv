@@ -199,6 +199,15 @@ def hash_worker(ch):
     return ch, res
 
 
+def old_url_works(url):
+    """True if the existing canlitv.fun URL still returns a playable manifest."""
+    try:
+        r = http_get(url, headers=site_headers(), timeout=10)
+        return r["status"] == 200 and is_m3u8(r["body"].decode("utf-8", "ignore"))
+    except Exception:  # noqa: BLE001
+        return False
+
+
 def refresh_hashes(channels, workers=4):
     targets = [c for c in channels if c.get("canlitv")]
     report = {"checked": len(targets), "updated": [], "unchanged": [], "failed": []}
@@ -221,6 +230,12 @@ def refresh_hashes(channels, workers=4):
                 changed = True
                 report["updated"].append({"id": cid, "old": None, "new": new_url})
                 print(f"HASH NEW  {cid}: {new_url}")
+            elif old != new_url and old_url_works(old):
+                # Köhnə hash hələ işləyir: dəyişdirmirik (məs. canlitv.com
+                # regiondan/edge-dən asılı olaraq fərqli hash qaytara bilər;
+                # dəyişiklik yalnız köhnə URL sıradan çıxanda edilir).
+                report["unchanged"].append(cid)
+                print(f"HASH KEEP {cid}: old hash hələ işləyir")
             elif old != new_url:
                 srcs[idx] = new_url
                 changed = True
@@ -681,6 +696,9 @@ def main():
     ap.add_argument("--workers", type=int, default=6)
     ap.add_argument("--hash-workers", type=int, default=4)
     ap.add_argument("--no-write-channels", action="store_true", help="channels.json-u yeniləmə (test üçün)")
+    ap.add_argument("--carry-geo", action="store_true",
+                    help="HTTP 401/403/451 (geo-blok) alan mənbələr üçün əvvəlki status.json-dakı "
+                         "təzə OK nəticəsini saxla (GitHub Actions runner-ları üçün)")
     args = ap.parse_args()
 
     ch_path = ROOT / "channels.json"
@@ -734,12 +752,58 @@ def main():
             print(f"{tag} {ms_txt:>6}ms cors={res.get('cors')} {' '.join(extra)} {u} {res.get('error', '')}",
                   flush=True)
 
+    out_path = ROOT / "status.json"
+    carried = []
+    if args.carry_geo:
+        prev = None
+        try:
+            prev = json.loads(out_path.read_text(encoding="utf-8"))
+        except Exception:
+            prev = None
+        prev_src = {}
+        if prev and isinstance(prev.get("channels"), dict):
+            for pch in prev["channels"].values():
+                for pu, pr in (pch.get("sources") or {}).items():
+                    prev_src[pu] = pr
+        now_ts = time.time()
+
+        def geo_suspect(res):
+            if res.get("http") in (401, 403, 451):
+                return True
+            err = res.get("error") or ""
+            return bool(re.search(r"HTTP (401|403|451)\b", err))
+
+        for u, res in results.items():
+            if res.get("ok") or not geo_suspect(res):
+                continue
+            pr = prev_src.get(u)
+            if not pr or not pr.get("ok") or not pr.get("checkedAt"):
+                continue
+            try:
+                ct = datetime.fromisoformat(str(pr["checkedAt"]).replace("Z", "+00:00"))
+                if ct.tzinfo is None:
+                    ct = ct.replace(tzinfo=timezone.utc)
+                age = now_ts - ct.timestamp()
+            except Exception:
+                continue
+            if age > 72 * 3600:
+                continue
+            # checkedAt dəyişməz qalır (real yoxlama vaxtı); yalnız carry faktı əlavə olunur
+            kept = dict(pr)
+            kept["carried"] = True
+            kept["carriedAt"] = now_iso()
+            results[u] = kept
+            carried.append(u)
+            print(f"CARRY {u} (geo HTTP {res.get('http') or res.get('error')}; əvvəlki OK: {pr['checkedAt']})")
+
     status = {
         "updatedAt": datetime.now(timezone.utc).isoformat(timespec="seconds"),
         "origin": ORIGIN,
         "checker": 2,
         "channels": {},
     }
+    if carried:
+        status["geoBlockedCarried"] = len(carried)
     if hash_report is not None:
         status["hashRefresh"] = {
             "updated": [x["id"] for x in hash_report["updated"]],
@@ -761,7 +825,6 @@ def main():
             "total": len(srcs),
             "sources": st_srcs,
         }
-    out_path = ROOT / "status.json"
     out_path.write_text(json.dumps(status, ensure_ascii=False, indent=1), encoding="utf-8")
     ok_count = sum(1 for r in results.values() if r.get("ok"))
     bad_channels = [n for n, v in status["channels"].items() if not v["ok"]]

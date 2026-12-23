@@ -20,8 +20,12 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Check every channel source, refresh canlitv hashes and write status.json
-        run: python3 scripts/check_sources.py
+      - name: Check every channel source and write status.json
+        # Hash yeniləməsi yalnız Azərbaycan IP-dən əl ilə edilir (--no-hash):
+        # canlitv.fun hash-ləri regiona görə fərqlidir, ABŞ runner-indən
+        # alınan hash Azərbaycanda 403 verir. --carry-geo isə runner-in
+        # geo-blokda qaldığı mənbələr üçün əvvəlki təzə OK nəticəsini saxlayır.
+        run: python3 scripts/check_sources.py --no-hash --carry-geo
       - name: Commit channels.json / status.json if changed
         run: |
           git config user.name "github-actions[bot]"

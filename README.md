@@ -61,10 +61,10 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
 - `epg.json` — teleproqram (bir neçə mənbədən birləşdirilmiş)
 - `manifest.webmanifest`, `sw.js`, `icon.png` — PWA / oflayn qabıq
 - `scripts/check_sources.py` — hər mənbəyi yoxlayır:
-  1. `canlitv` səhifəsi olan kanallar üçün hash-i yeniləyir:
-     `canlitv.com<səhifə>` → `player/index.php?id=NNN` →
-     `player/index.php?id=NNN&mobile=1` → `window.OY.src`; hash dəyişibsə
-     `channels.json`-da `yayin2.canlitv.fun` URL-i yerində əvəz olunur;
+  1. `canlitv` səhifəsi olan kanallar üçün hash-i yeniləyir (Azərbaycan IP-dən
+     əl ilə işlədildikdə): `canlitv.com<səhifə>` → `player/index.php?id=NNN` →
+     `player/index.php?id=NNN&mobile=1` → `window.OY.src`; yeni hash yalnız
+     köhnə URL artıq işləmədikdə `channels.json`-da yerində əvəz olunur;
   2. manifest → master varsa ən uyğun variant (≤2.5 Mbit, yoxdursa ən aşağı) →
      media pleylist; CORS hər mərhələdə yoxlanılır;
   3. ən son seqment (+ fMP4 üçün `EXT-X-MAP` init) endirilir, ffprobe ilə
@@ -74,8 +74,17 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   5. PDT varsa server `Date` başlığına görə kalibrlənmiş saatla `pdtLag`
      hesablanır; gələcəyə aid PDT `pdtFuture: true` ilə işarələnir.
 - `scripts/build_epg.py` — operativmm.az + epg.today + epg.iptvx.one proqramlarını birləşdirir
-- `.github/workflows/sources.yml` — hər 3 saatdan bir mənbələri yoxlayır,
-  hash-ləri yeniləyir, `channels.json` və `status.json`-u commit/push edir
+- `.github/workflows/sources.yml` — hər 3 saatdan bir mənbələri yoxlayır və
+  `status.json`-u commit/push edir. Runner ABŞ-da olduğu üçün:
+  - `--no-hash` ilə işləyir: **hash yeniləməsi yalnız Azərbaycan IP-dən əl ilə
+    edilir**, çünki `canlitv.com` regiona görə fərqli hash qaytarır və ABŞ-dan
+    alınan hash Azərbaycanda 403 verir;
+  - `--carry-geo` ilə işləyir: mənbə 401/403/451 (geo-blok) alsa və əvvəlki
+    `status.json`-da həmin URL üçün 72 saatdan təzə real `ok` nəticə varsa, o
+    nəticə `carried: true` ilə saxlanılır (köhnə `checkedAt` dəyişmir).
+  Nəticədə `channels.json` avtomatik dəyişmir, `status.json` isə geo-blok
+  səbəbilə yanlış mənfi nəticələrlə Azərbaycandan alınmış təzə statusu
+  korlamır.
 - `.github/workflows/epg.yml` — gündəlik `epg.json` yeniləyir
 
 ## Pult
@@ -91,8 +100,9 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
 ## Əl ilə yoxlama
 
 ```bash
-python3 scripts/check_sources.py                 # tam yoxlama + hash yeniləmə
+python3 scripts/check_sources.py                 # tam yoxlama + hash yeniləmə (AZ IP-dən)
 python3 scripts/check_sources.py --no-hash --only aztv
+python3 scripts/check_sources.py --no-hash --carry-geo   # GitHub Actions rejimi
 python3 scripts/check_sources.py --advance-timeout 8 --workers 4
 python3 scripts/build_epg.py
 ```
