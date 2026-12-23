@@ -15,7 +15,7 @@
   header img.brand { width: 64px; height: 64px; border-radius: 12px; }
   header h1 { font-size: 44px; letter-spacing: .5px; }
   header p { color: #9fb3cc; font-size: 18px; margin-top: 2px; }
-  .hint { padding: 6px 32px 14px 32px; color: #7e93b0; font-size: 15px; }
+  .hint { padding: 6px 32px 14px 32px; color: #7e93b0; font-size: 15px; line-height: 1.55; }
   .hint b { color: #c9d8ee; }
   #grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 18px; padding: 6px 32px 40px 32px; }
   .card { background: #16213a; border: 3px solid transparent; border-radius: 16px; padding: 16px 12px 14px 12px; text-align: center; cursor: pointer; outline: none; }
@@ -30,23 +30,55 @@
   .epg-line { margin-top: 6px; font-size: 12px; color: #ffd47e; min-height: 14px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; display: none; }
   #load-msg { padding: 10px 32px 20px 32px; color: #9fb3cc; font-size: 18px; }
 
-  #player-view { position: fixed; inset: 0; background: #000; display: none; z-index: 10; }
+  #player-view { position: fixed; inset: 0; background: #000; display: none; z-index: 10; overflow: hidden; }
   #player-view.active { display: block; }
-  #player-view:fullscreen, #player-view:-webkit-full-screen { background: #000; }
+  #player-view:fullscreen, #player-view:-webkit-full-screen { background: #000; width: 100%; height: 100%; }
   #player-view:fullscreen video, #player-view:-webkit-full-screen video { width: 100%; height: 100%; }
   video#video { width: 100%; height: 100%; object-fit: contain; background: #000; }
-  #yt-frame { display: none; width: 100%; height: 100%; border: 0; background: #000; }
-  #player-view:fullscreen #yt-frame, #player-view:-webkit-full-screen #yt-frame { width: 100%; height: 100%; }
-  #ov-epg { font-size: 15px; color: #ffd47e; margin-top: 3px; display: none; }
-  #overlay { position: absolute; left: 0; right: 0; bottom: 0; padding: 18px 28px 22px 28px; background: linear-gradient(transparent, rgba(0,0,0,.88)); transition: opacity .3s; }
+
+  /* Canlılıq nişanı: həmişə görünür (overlay gizlənsə də) */
+  #live-badge { position: absolute; top: 18px; left: 18px; z-index: 25; display: flex; align-items: center; gap: 8px;
+    padding: 8px 14px; border-radius: 999px; font-size: 18px; font-weight: 700; letter-spacing: .2px;
+    background: rgba(6, 18, 32, .82); border: 1px solid rgba(255,255,255,.22); color: #e6f0ff; backdrop-filter: blur(4px);
+    text-shadow: 0 1px 2px rgba(0,0,0,.6); max-width: calc(100% - 36px); white-space: nowrap; }
+  #live-badge.live { background: rgba(4, 30, 22, .84); border-color: rgba(52, 211, 153, .65); color: #b8ffdf; }
+  #live-badge.loading { background: rgba(30, 24, 6, .84); border-color: rgba(251, 191, 36, .6); color: #ffe6a3; }
+  #live-badge.vod { background: rgba(45, 10, 10, .88); border-color: rgba(248, 113, 113, .75); color: #ffd0d0; }
+
+  #overlay { position: absolute; left: 0; right: 0; bottom: 0; z-index: 20; padding: 22px 28px 22px 28px;
+    background: linear-gradient(transparent, rgba(0,0,0,.9)); transition: opacity .3s; }
   #overlay.hidden { opacity: 0; pointer-events: none; }
   #ov-title { font-size: 30px; font-weight: 700; }
-  #ov-status { font-size: 17px; color: #c9d8ee; margin-top: 4px; min-height: 22px; }
-  #ov-buttons { margin-top: 12px; display: flex; gap: 12px; flex-wrap: wrap; }
-  .ov-btn { background: rgba(255,255,255,.14); color: #fff; border: 2px solid rgba(255,255,255,.35); border-radius: 10px; padding: 10px 18px; font-size: 17px; cursor: pointer; }
+  #ov-status { font-size: 16px; color: #c9d8ee; margin-top: 5px; min-height: 22px; line-height: 1.4; }
+  #ov-epg { font-size: 15px; color: #ffd47e; margin-top: 3px; display: none; }
+  #ov-buttons { margin-top: 12px; display: flex; gap: 10px; flex-wrap: wrap; }
+  .ov-btn { background: rgba(255,255,255,.14); color: #fff; border: 2px solid rgba(255,255,255,.32); border-radius: 10px; padding: 9px 15px; font-size: 16px; cursor: pointer; }
   .ov-btn.focused { background: #fff; color: #000; border-color: #fff; }
-  #ov-help { margin-top: 10px; font-size: 14px; color: #9fb3cc; }
-  #spinner { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); font-size: 22px; color: #fff; background: rgba(0,0,0,.55); padding: 16px 26px; border-radius: 12px; display: none; }
+  #ov-help { margin-top: 10px; font-size: 14px; color: #9fb3cc; line-height: 1.5; }
+  #spinner { position: absolute; top: 50%; left: 50%; transform: translate(-50%,-50%); z-index: 22;
+    font-size: 22px; color: #fff; background: rgba(0,0,0,.6); padding: 16px 26px; border-radius: 12px; display: none; }
+
+  /* Sinxron izləmə paneli */
+  #sync-panel { position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 30;
+    width: min(900px, calc(100% - 40px)); max-height: calc(100% - 40px); overflow: auto;
+    background: rgba(9, 18, 36, .96); border: 2px solid rgba(120, 170, 255, .55); border-radius: 18px;
+    padding: 16px 22px 14px 22px; box-shadow: 0 18px 60px rgba(0,0,0,.65); }
+  #sync-panel.hidden { display: none; }
+  .sp-title { font-size: 23px; font-weight: 700; line-height: 1.25; }
+  .sp-desc { margin-top: 4px; font-size: 14px; color: #b9cbe4; line-height: 1.38; }
+  .sp-current { margin-top: 8px; font-size: 19px; font-weight: 600; color: #eaf2ff; line-height: 1.3; }
+  .sp-current b { color: #7ff0c0; }
+  .sp-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+  #sp-presets { margin-top: 10px; }
+  .sp-btn { background: rgba(255,255,255,.1); color: #fff; border: 2px solid rgba(255,255,255,.28); border-radius: 10px;
+    padding: 8px 10px; font-size: 17px; font-weight: 600; cursor: pointer; min-width: 80px; flex: 1 1 auto; line-height: 1.3; }
+  .sp-btn.active { background: rgba(52, 211, 153, .22); border-color: rgba(52, 211, 153, .85); color: #b8ffdf; }
+  .sp-btn.sfocused { background: #fff; color: #000; border-color: #fff; }
+  .sp-btn.sfocused.active { background: #b8ffdf; color: #05261a; border-color: #b8ffdf; }
+  .sp-stats { margin-top: 10px; font-size: 14px; color: #cbd9ee; line-height: 1.45; border-top: 1px solid rgba(255,255,255,.12); padding-top: 8px; }
+  .sp-stats .warn { color: #ffd47e; }
+  .sp-stats .ok { color: #7ff0c0; }
+  .sp-help { margin-top: 8px; font-size: 13px; color: #8fa6c4; }
 </style>
 </head>
 <body>
@@ -59,14 +91,14 @@
       <p>Azərbaycan kanalları — canlı</p>
     </div>
   </header>
-  <div class="hint">Pult: <b>◀ ▶ ▲ ▼</b> naviqasiya · <b>OK</b> kanalı aç · <b>1–9</b> sürətli kanal · Oynadılanda: <b>▲▼</b> kanal dəyiş · <b>◀▶</b> mənbə dəyiş · <b>OK</b> tam ekran · <b>Back</b> geri</div>
+  <div class="hint">Pult: <b>◀ ▶ ▲ ▼</b> naviqasiya · <b>OK</b> kanalı aç · <b>1–9</b> sürətli kanal. Oynadılanda: <b>▲▼</b> kanal · <b>◀▶</b> mənbə · <b>OK</b> tam ekran · <b>0</b> sinxron panel · <b>Back</b> geri</div>
   <div id="load-msg">Kanallar yüklənir…</div>
   <div id="grid"></div>
 </div>
 
 <div id="player-view">
   <video id="video" playsinline></video>
-  <iframe id="yt-frame" allow="autoplay; fullscreen; encrypted-media" allowfullscreen></iframe>
+  <div id="live-badge" class="loading" aria-live="polite"><span id="badge-text">● YÜKLƏNİR…</span></div>
   <div id="spinner">Yüklənir…</div>
   <div id="overlay">
     <div id="ov-title">Kanal</div>
@@ -74,608 +106,31 @@
     <div id="ov-epg"></div>
     <div id="ov-buttons">
       <button class="ov-btn" id="btn-full" type="button">⛶ Tam ekran</button>
+      <button class="ov-btn" id="btn-sync" type="button">⏱ Sinxron</button>
       <button class="ov-btn" id="btn-src" type="button">⇄ Mənbə dəyiş</button>
       <button class="ov-btn" id="btn-prev" type="button">▲ Əvvəlki kanal</button>
       <button class="ov-btn" id="btn-next" type="button">▼ Növbəti kanal</button>
       <button class="ov-btn" id="btn-back" type="button">← Kanallara qayıt</button>
     </div>
-    <div id="ov-help">OK = tam ekran &nbsp;·&nbsp; ▲▼ = kanal &nbsp;·&nbsp; ◀▶ = mənbə &nbsp;·&nbsp; Back = geri</div>
+    <div id="ov-help">OK = tam ekran &nbsp;·&nbsp; ▲▼ = kanal &nbsp;·&nbsp; ◀▶ = mənbə &nbsp;·&nbsp; 0 = sinxron panel &nbsp;·&nbsp; Back = geri</div>
+  </div>
+  <div id="sync-panel" class="hidden" role="dialog" aria-label="Sinxron izləmə">
+    <div class="sp-title">⏱ Sinxron izləmə</div>
+    <div class="sp-desc">Hədəf gecikmə cihazın canlı yayımdan nə qədər geridə oynamasıdır. İki cihazda (məsələn, iki TV qutusunda) <b>eyni hədəfi</b> seçin — kadrlar divar saatına görə sinxron olacaq. Dəyişdikdən sonra yayım dərhal hədəfə çəkilir.</div>
+    <div class="sp-current">Hədəf: <b id="sp-target">8 san</b> &nbsp;·&nbsp; Faktiki: <b id="sp-actual">—</b></div>
+    <div class="sp-row" id="sp-presets"></div>
+    <div class="sp-row" id="sp-adjust">
+      <button class="sp-btn" type="button" data-act="minus">−1 san</button>
+      <button class="sp-btn" type="button" data-act="plus">+1 san</button>
+      <button class="sp-btn" type="button" data-act="close">Bağla</button>
+    </div>
+    <div class="sp-stats" id="sp-stats">Məlumat hazırlanır…</div>
+    <div class="sp-help">◀ ▶ ▲ ▼ seçim &nbsp;·&nbsp; OK tətbiq &nbsp;·&nbsp; Back / 0 bağla</div>
   </div>
 </div>
 
 <script src="hls.min.js"></script>
-<script>
-"use strict";
-/* Kanallar channels.json-dan yüklənir; status.json işlək mənbələri önə çəkir.
-   Sayt tam statikdir (GitHub Pages) — TV yalnız internetlə işləyir. */
-var CHANNELS = [];
-var statusByChannel = {};
-var grid = document.getElementById("grid");
-var loadMsg = document.getElementById("load-msg");
-var cards = [];
-var epgEls = [];
-var focusIdx = 0;
-var playerActive = false;
-
-var LS_KEY = "aztv.state.v1";
-function loadState() {
-  try { return JSON.parse(localStorage.getItem(LS_KEY) || "{}") || {}; } catch (e) { return {}; }
-}
-function saveState(patch) {
-  try {
-    var st = loadState();
-    for (var k in patch) if (Object.prototype.hasOwnProperty.call(patch, k)) st[k] = patch[k];
-    localStorage.setItem(LS_KEY, JSON.stringify(st));
-  } catch (e) {}
-}
-function getSavedVolume() {
-  var v = loadState().volume;
-  v = typeof v === "number" ? v : parseFloat(v);
-  if (!isFinite(v) || v <= 0) return 1;
-  return Math.max(0.05, Math.min(1, v));
-}
-
-function initialsOf(name) {
-  var parts = name.replace(/TV/gi, "").trim().split(/\s+/).filter(Boolean);
-  var s = parts.map(function (w) { return w.charAt(0); }).join("");
-  return (s || name).slice(0, 3).toUpperCase();
-}
-
-function channelStatus(name) {
-  return statusByChannel[name] || null;
-}
-
-function applyStatusOrder() {
-  CHANNELS.forEach(function (ch) {
-    var st = channelStatus(ch.name);
-    if (!st || !st.sources) return;
-    var ok = [], bad = [];
-    ch.sources.forEach(function (u) {
-      var r = st.sources[u];
-      if (r && r.ok) ok.push({ u: u, ms: r.ms || 0 });
-      else bad.push({ u: u });
-    });
-    ok.sort(function (a, b) { return a.ms - b.ms; });
-    var ordered = ok.concat(bad).map(function (x) { return x.u; });
-    if (ordered.length === ch.sources.length) ch.sources = ordered;
-  });
-}
-
-function buildCards() {
-  grid.innerHTML = "";
-  cards = [];
-  epgEls = [];
-  CHANNELS.forEach(function (ch, i) {
-    var card = document.createElement("div");
-    card.className = "card" + (ch.logo ? "" : " no-logo");
-    card.setAttribute("tabindex", "-1");
-    var wrap = document.createElement("div");
-    wrap.className = "logo-wrap";
-    var init = document.createElement("div");
-    init.className = "initials";
-    init.textContent = initialsOf(ch.name);
-    wrap.appendChild(init);
-    if (ch.logo) {
-      var img = document.createElement("img");
-      img.src = ch.logo;
-      img.alt = ch.name;
-      img.loading = "lazy";
-      img.onerror = function () { card.classList.add("no-logo"); };
-      wrap.appendChild(img);
-    }
-    var nm = document.createElement("div");
-    nm.className = "name"; nm.textContent = ch.name;
-    var sc = document.createElement("div");
-    sc.className = "src-count";
-    var st = channelStatus(ch.name);
-    if (ch.type === "youtube") sc.textContent = "YouTube canlı";
-    else if (st && st.working > 0) {
-      sc.textContent = st.working + "/" + st.total + " mənbə təsdiqlənib";
-    } else {
-      sc.textContent = ch.sources.length > 1 ? (ch.sources.length + " mənbə (avtomatik keçid)") : "canlı";
-    }
-    var epgEl = document.createElement("div");
-    epgEl.className = "epg-line";
-    card.appendChild(wrap); card.appendChild(nm); card.appendChild(sc); card.appendChild(epgEl);
-    epgEls.push(epgEl);
-    card.addEventListener("click", function () { openChannel(i); });
-    card.addEventListener("mouseover", function () { setFocus(i); });
-    grid.appendChild(card);
-    cards.push(card);
-  });
-}
-
-function gridCols() {
-  if (!cards.length) return 1;
-  var w = cards[0].getBoundingClientRect().width + 18;
-  return Math.max(1, Math.floor(grid.getBoundingClientRect().width / w));
-}
-function setFocus(i) {
-  if (!CHANNELS.length || !cards.length) return;
-  focusIdx = Math.max(0, Math.min(CHANNELS.length - 1, i));
-  cards.forEach(function (c, j) { c.classList.toggle("focused", j === focusIdx); });
-  if (cards[focusIdx]) cards[focusIdx].scrollIntoView({ block: "nearest" });
-}
-
-/* ---------------- Məlumat faylları (statik JSON) ---------------- */
-function fetchJson(url, cb) {
-  var xhr;
-  try { xhr = new XMLHttpRequest(); } catch (e) { cb(e); return; }
-  var sep = url.indexOf("?") >= 0 ? "&" : "?";
-  xhr.open("GET", url + sep + "t=" + Date.now(), true);
-  xhr.timeout = 9000;
-  xhr.onreadystatechange = function () {
-    if (xhr.readyState !== 4) return;
-    if (xhr.status >= 200 && xhr.status < 300) {
-      try { cb(null, JSON.parse(xhr.responseText)); } catch (e) { cb(e); }
-    } else {
-      cb(new Error("HTTP " + xhr.status));
-    }
-  };
-  xhr.onerror = function () { cb(new Error("network")); };
-  xhr.ontimeout = function () { cb(new Error("timeout")); };
-  try { xhr.send(); } catch (e) { cb(e); }
-}
-
-var channelsRetry = null;
-function loadChannels() {
-  loadMsg.style.display = "block";
-  loadMsg.textContent = "Kanallar yüklənir…";
-  fetchJson("channels.json", function (err, data) {
-    if (err || !data || !data.channels || !data.channels.length) {
-      loadMsg.textContent = "Kanallar yüklənmədi. İnternet bağlantısı yoxlanılır, yenidən cəhd edilir…";
-      clearTimeout(channelsRetry);
-      channelsRetry = setTimeout(loadChannels, 4000);
-      return;
-    }
-    CHANNELS = data.channels;
-    if (Object.keys(statusByChannel).length) applyStatusOrder();
-    loadMsg.style.display = "none";
-    buildCards();
-    var idx = 0;
-    var st = loadState();
-    if (st.lastId) {
-      for (var i = 0; i < CHANNELS.length; i++) {
-        if (CHANNELS[i].id === st.lastId) { idx = i; break; }
-      }
-    }
-    setFocus(idx);
-  });
-}
-
-var statusRetry = null;
-function loadStatus() {
-  fetchJson("status.json", function (err, data) {
-    if (err || !data || !data.channels) {
-      clearTimeout(statusRetry);
-      statusRetry = setTimeout(loadStatus, 30000);
-      return;
-    }
-    var t = Date.parse(data.updatedAt || "");
-    if (!isFinite(t) || Date.now() - t > 10 * 24 * 3600 * 1000) {
-      clearTimeout(statusRetry);
-      statusRetry = setTimeout(loadStatus, 30000);
-      return;
-    }
-    statusByChannel = data.channels;
-    applyStatusOrder();
-    if (CHANNELS.length && !playerActive) {
-      var keep = focusIdx;
-      buildCards();
-      setFocus(keep);
-    }
-  });
-}
-setTimeout(function () { loadChannels(); loadStatus(); }, 0);
-
-/* ---------------- Player ---------------- */
-var video = document.getElementById("video");
-var ytFrame = document.getElementById("yt-frame");
-var ovEpg = document.getElementById("ov-epg");
-var playerView = document.getElementById("player-view");
-var overlay = document.getElementById("overlay");
-var ovTitle = document.getElementById("ov-title");
-var ovStatus = document.getElementById("ov-status");
-var spinner = document.getElementById("spinner");
-var ovButtons = Array.prototype.slice.call(document.querySelectorAll(".ov-btn"));
-var curChannel = 0;
-var curSource = 0;
-var hls = null;
-var retryCount = 0;
-var overlayTimer = null;
-var ovFocus = 0;
-var lastPlayTime = -1;
-var lastProgressAt = Date.now();
-var watchdog = null;
-var retryTimer = null;
-var cycleCount = 0;
-var netRetry = 0;
-var mediaRetry = 0;
-var soundMutedByPolicy = false;
-
-function clearRetry() {
-  if (retryTimer) { clearTimeout(retryTimer); retryTimer = null; }
-}
-function resetAudio() {
-  soundMutedByPolicy = false;
-  try { video.muted = false; video.volume = getSavedVolume(); video.playbackRate = 1; } catch (e) {}
-}
-function unmuteNow() {
-  soundMutedByPolicy = false;
-  try {
-    if (video.muted) video.muted = false;
-    var sv = getSavedVolume();
-    if (video.volume !== sv) video.volume = sv;
-  } catch (e) {}
-}
-video.addEventListener("volumechange", function () {
-  if (video.muted) return;
-  if (video.volume > 0) saveState({ volume: Math.round(video.volume * 100) / 100 });
-});
-
-function showOverlay() {
-  overlay.classList.remove("hidden");
-  markOvFocus(ovFocus);
-  clearTimeout(overlayTimer);
-  overlayTimer = setTimeout(function () {
-    if (playerActive && !video.paused && !video.ended) overlay.classList.add("hidden");
-  }, 4000);
-}
-function markOvFocus(i) {
-  ovFocus = Math.max(0, Math.min(ovButtons.length - 1, i));
-  ovButtons.forEach(function (b, j) { b.classList.toggle("focused", j === ovFocus); });
-}
-function setStatus(t) { ovStatus.textContent = t; }
-
-function destroyHls() {
-  if (hls) { try { hls.destroy(); } catch (e) {} hls = null; }
-}
-
-function loadYouTube(ch) {
-  destroyHls();
-  try { video.pause(); } catch (e) {}
-  video.style.display = "none";
-  ytFrame.style.display = "block";
-  ovTitle.textContent = ch.name;
-  setStatus("YouTube canlı yayımı yüklənir…");
-  spinner.style.display = "block";
-  ytFrame.src = "https://www.youtube-nocookie.com/embed/live_stream?channel_id=" + ch.channelId + "&autoplay=1&rel=0";
-}
-ytFrame.addEventListener("load", function () {
-  spinner.style.display = "none";
-  if (playerActive && CHANNELS[curChannel] && CHANNELS[curChannel].type === "youtube") {
-    setStatus("YouTube canlı · Back = geri, ▲▼ = kanal dəyiş");
-  }
-});
-
-function loadSource() {
-  clearRetry();
-  var ch = CHANNELS[curChannel];
-  if (ch.type === "youtube") { loadYouTube(ch); renderEpg(); showOverlay(); return; }
-  ytFrame.style.display = "none";
-  ytFrame.src = "about:blank";
-  video.style.display = "";
-  destroyHls();
-  video.removeAttribute("src");
-  try { video.load(); } catch (e) {}
-  resetAudio();
-  if (curSource >= ch.sources.length) {
-    spinner.style.display = "none";
-    setStatus("Bu kanalda bütün mənbələr işləmir. ← və ya Back ilə geri qayıdın, yaxud ▲▼ ilə başqa kanala keçin.");
-    showOverlay();
-    return;
-  }
-  var url = ch.sources[curSource];
-  retryCount = 0;
-  netRetry = 0;
-  mediaRetry = 0;
-  lastPlayTime = -1;
-  lastProgressAt = Date.now();
-  ovTitle.textContent = ch.name;
-  setStatus("Mənbə " + (curSource + 1) + " / " + ch.sources.length + " yüklənir…");
-  spinner.style.display = "block";
-
-  if (window.Hls && Hls.isSupported()) {
-    var inst = new Hls({
-      enableWorker: true,
-      lowLatencyMode: false,
-      backBufferLength: 60,
-      manifestLoadingTimeOut: 12000,
-      levelLoadingTimeOut: 12000,
-      fragLoadingTimeOut: 20000,
-      manifestLoadingMaxRetry: 1,
-      levelLoadingMaxRetry: 1,
-      fragLoadingMaxRetry: 1
-    });
-    hls = inst;
-    inst.on(Hls.Events.MANIFEST_PARSED, function () {
-      if (hls !== inst || !playerActive) return;
-      /* Səs hər yeni yayımda mütləq açıq olsun */
-      resetAudio();
-      tryPlay();
-    });
-    inst.on(Hls.Events.ERROR, function (event, data) {
-      if (hls !== inst || !playerActive || !data || !data.fatal) return;
-      if (data.type === Hls.ErrorTypes.NETWORK_ERROR && netRetry < 2) {
-        netRetry++;
-        setStatus("Şəbəkə xətası, yenidən cəhd olunur…");
-        setTimeout(function () {
-          if (hls !== inst || !playerActive) return;
-          try { inst.startLoad(); } catch (e) {}
-        }, 900);
-        return;
-      }
-      if (data.type === Hls.ErrorTypes.MEDIA_ERROR && mediaRetry < 2) {
-        mediaRetry++;
-        setStatus("Media xətası, bərpa olunur…");
-        try {
-          if (mediaRetry === 2 && inst.swapAudioCodec) inst.swapAudioCodec();
-          inst.recoverMediaError();
-        } catch (e) {}
-        return;
-      }
-      nextSource("Mənbə " + (curSource + 1) + " işləmir, növbəti mənbə yoxlanılır…");
-    });
-    inst.loadSource(url);
-    inst.attachMedia(video);
-  } else if (video.canPlayType("application/vnd.apple.mpegurl")) {
-    video.src = url;
-    tryPlay();
-  } else {
-    nextSource("Bu brauzer HLS dəstəkləmir.");
-    return;
-  }
-  showOverlay();
-}
-
-function nextSource(msg) {
-  if (!playerActive) return;
-  destroyHls();
-  clearRetry();
-  if (msg) setStatus(msg);
-  var ch = CHANNELS[curChannel];
-  var total = ch && ch.sources ? ch.sources.length : 0;
-  curSource++;
-  if (curSource < total) {
-    retryTimer = setTimeout(loadSource, 500);
-  } else {
-    cycleCount++;
-    if (cycleCount < 3) {
-      curSource = 0;
-      setStatus("Mənbələr işləmədi, yenidən yoxlanılır… (" + cycleCount + "/2)");
-      retryTimer = setTimeout(loadSource, 1500);
-    } else {
-      curSource = 0;
-      spinner.style.display = "none";
-      setStatus("Yayın hazırda əlçatmazdır. Avtomatik yenidən cəhd olunur… (◀▶ və ya Back ilə də cəhd edə bilərsiniz)");
-      showOverlay();
-      retryTimer = setTimeout(function () {
-        if (!playerActive) return;
-        cycleCount = 0;
-        curSource = 0;
-        loadSource();
-      }, 8000);
-    }
-  }
-}
-
-function tryPlay() {
-  if (!playerActive) return;
-  soundMutedByPolicy = false;
-  try { video.muted = false; video.volume = getSavedVolume(); } catch (e) {}
-  var p = video.play();
-  if (p && p.catch) {
-    p.catch(function () {
-      if (!playerActive) return;
-      /* İlk cəhd səslə alınmadı: səssiz başlat, istənilən düymə/klik səsi dərhal açır */
-      soundMutedByPolicy = true;
-      video.muted = true;
-      var p2 = video.play();
-      if (p2 && p2.catch) p2.catch(function () {
-        if (!playerActive) return;
-        retryTimer = setTimeout(function () {
-          if (playerActive && video.paused && !video.ended) tryPlay();
-        }, 800);
-      });
-      setStatus("Səssiz başladı — səs üçün pultdan istənilən düyməyə basın.");
-    });
-  }
-}
-
-video.addEventListener("playing", function () {
-  spinner.style.display = "none";
-  if (!soundMutedByPolicy) { try { video.muted = false; video.volume = getSavedVolume(); } catch (e) {} }
-  setStatus("Canlı · Mənbə " + (curSource + 1) + " / " + CHANNELS[curChannel].sources.length);
-  lastPlayTime = video.currentTime; lastProgressAt = Date.now();
-});
-video.addEventListener("canplay", function () {
-  if (playerActive && video.paused && !video.ended && CHANNELS[curChannel] && CHANNELS[curChannel].type !== "youtube") tryPlay();
-});
-video.addEventListener("timeupdate", function () {
-  if (video.currentTime !== lastPlayTime) { lastPlayTime = video.currentTime; lastProgressAt = Date.now(); }
-});
-video.addEventListener("error", function () {
-  if (!playerActive) return;
-  if (CHANNELS[curChannel] && CHANNELS[curChannel].type === "youtube") return;
-  if (hls) return; /* hls.js özü idarə edir */
-  nextSource("Mənbə işləmir, növbəti mənbə yoxlanılır…");
-}, true);
-
-function startWatchdog() {
-  stopWatchdog();
-  watchdog = setInterval(function () {
-    if (!playerActive || video.paused || video.ended) return;
-    if (CHANNELS[curChannel] && CHANNELS[curChannel].type === "youtube") return;
-    if (Date.now() - lastProgressAt > 20000 && video.readyState < 3) {
-      nextSource("Yayın dayanıb, növbəti mənbə yoxlanılır…");
-    }
-  }, 4000);
-}
-function stopWatchdog() { if (watchdog) { clearInterval(watchdog); watchdog = null; } }
-
-function tryFullscreen() {
-  var el = playerView;
-  try {
-    if (document.fullscreenElement) { document.exitFullscreen(); return; }
-    if (el.requestFullscreen) { el.requestFullscreen().catch(function () {}); }
-    else if (el.webkitRequestFullscreen) { el.webkitRequestFullscreen(); }
-    else if (video.webkitEnterFullscreen) { video.webkitEnterFullscreen(); }
-  } catch (e) {}
-}
-
-function openChannel(i) {
-  curChannel = i;
-  curSource = 0;
-  cycleCount = 0;
-  clearRetry();
-  saveState({ lastId: CHANNELS[i].id || "", lastIndex: i });
-  playerActive = true;
-  resetAudio();
-  playerView.classList.add("active");
-  document.body.style.overflow = "hidden";
-  document.getElementById("home-view").style.display = "none";
-  loadSource();
-  startWatchdog();
-  setTimeout(tryFullscreen, 350);
-}
-
-function closePlayer() {
-  playerActive = false;
-  clearRetry();
-  destroyHls();
-  stopWatchdog();
-  try { video.pause(); video.removeAttribute("src"); video.load(); } catch (e) {}
-  spinner.style.display = "none";
-  ytFrame.style.display = "none";
-  ytFrame.src = "about:blank";
-  video.style.display = "";
-  playerView.classList.remove("active");
-  document.body.style.overflow = "";
-  document.getElementById("home-view").style.display = "";
-  if (document.fullscreenElement) { try { document.exitFullscreen(); } catch (e) {} }
-  setFocus(curChannel);
-}
-
-function switchChannel(dir) {
-  curChannel = (curChannel + dir + CHANNELS.length) % CHANNELS.length;
-  saveState({ lastId: CHANNELS[curChannel].id || "", lastIndex: curChannel });
-  curSource = 0;
-  cycleCount = 0;
-  clearRetry();
-  resetAudio();
-  loadSource();
-  showOverlay();
-}
-function switchSource(dir) {
-  if (CHANNELS[curChannel].type === "youtube") { setStatus("Bu kanal YouTube canlısıdır — ayrıca mənbəsi yoxdur."); showOverlay(); return; }
-  var n = CHANNELS[curChannel].sources.length;
-  curSource = (curSource + dir + n) % n;
-  cycleCount = 0;
-  clearRetry();
-  resetAudio();
-  loadSource();
-  showOverlay();
-}
-
-document.getElementById("btn-full").addEventListener("click", function () { tryFullscreen(); });
-document.getElementById("btn-src").addEventListener("click", function () { switchSource(1); });
-document.getElementById("btn-prev").addEventListener("click", function () { switchChannel(-1); });
-document.getElementById("btn-next").addEventListener("click", function () { switchChannel(1); });
-document.getElementById("btn-back").addEventListener("click", function () { closePlayer(); });
-overlay.addEventListener("click", function () { unmuteNow(); tryPlay(); showOverlay(); });
-document.addEventListener("touchstart", function () { unmuteNow(); }, true);
-
-function isBackKey(e) {
-  return e.key === "Escape" || e.key === "BrowserBack" || e.key === "GoBack" ||
-    e.key === "Backspace" || e.keyCode === 8 || e.keyCode === 27 ||
-    e.keyCode === 461 || e.keyCode === 10009 || e.keyCode === 403;
-}
-
-document.addEventListener("keydown", function (e) {
-  var k = e.key;
-  unmuteNow();
-  if (playerActive && CHANNELS[curChannel] && CHANNELS[curChannel].type !== "youtube") {
-    if (video.paused && !retryTimer) tryPlay();
-  }
-
-  if (!playerActive) {
-    if (k >= "1" && k <= "9") {
-      var n0 = parseInt(k, 10) - 1;
-      if (n0 < CHANNELS.length) { e.preventDefault(); openChannel(n0); }
-      return;
-    }
-    if (k === "ArrowRight") { e.preventDefault(); setFocus(focusIdx + 1); }
-    else if (k === "ArrowLeft") { e.preventDefault(); setFocus(focusIdx - 1); }
-    else if (k === "ArrowDown") { e.preventDefault(); setFocus(focusIdx + gridCols()); }
-    else if (k === "ArrowUp") { e.preventDefault(); setFocus(focusIdx - gridCols()); }
-    else if (k === "Enter" || k === " " || k === "Spacebar") { e.preventDefault(); if (CHANNELS.length) openChannel(focusIdx); }
-    else if (isBackKey(e)) { /* ana səhifədə Back heç nə etmir */ }
-    return;
-  }
-
-  /* player rejimi */
-  if (isBackKey(e)) { e.preventDefault(); closePlayer(); return; }
-  if (k >= "1" && k <= "9") {
-    var n1 = parseInt(k, 10) - 1;
-    if (n1 < CHANNELS.length) { e.preventDefault(); openChannel(n1); }
-    return;
-  }
-  if (overlay.classList.contains("hidden") &&
-      (k === "ArrowDown" || k === "ArrowUp" || k === "ArrowLeft" || k === "ArrowRight" || k === "Enter")) {
-    showOverlay();
-    if (k === "ArrowUp" || k === "ArrowDown") { e.preventDefault(); switchChannel(k === "ArrowDown" ? 1 : -1); }
-    else if (k === "ArrowRight") { e.preventDefault(); switchSource(1); }
-    else if (k === "ArrowLeft") { e.preventDefault(); switchSource(-1); }
-    return;
-  }
-  if (k === "ArrowDown") { e.preventDefault(); switchChannel(1); showOverlay(); }
-  else if (k === "ArrowUp") { e.preventDefault(); switchChannel(-1); showOverlay(); }
-  else if (k === "ArrowRight") { e.preventDefault(); switchSource(1); showOverlay(); }
-  else if (k === "ArrowLeft") { e.preventDefault(); switchSource(-1); showOverlay(); }
-  else if (k === "Enter" || k === " ") { e.preventDefault(); tryFullscreen(); }
-  else if (k === "f" || k === "F") { tryFullscreen(); }
-  else if (k === "m" || k === "M") { video.muted = !video.muted; }
-  showOverlay();
-});
-/* ---------------- EPG (epg.json: operativmm + epg.today + epg.iptvx.one) ---------------- */
-var EPG = null;
-function fmtTime(ms) { var d = new Date(ms); var h = d.getHours(), m = d.getMinutes(); return (h < 10 ? "0" : "") + h + ":" + (m < 10 ? "0" : "") + m; }
-function epgNowNext(name) {
-  if (!EPG || !EPG.channels || !EPG.channels[name]) return null;
-  if (EPG.validUntil && Date.now() > Date.parse(EPG.validUntil)) return null;
-  var list = EPG.channels[name], now = Date.now(), i, p;
-  for (i = 0; i < list.length; i++) { p = list[i];
-    if (p.s <= now && now < p.e) return { nowP: p, nextP: list[i + 1] || null };
-    if (p.s > now) return { nowP: null, nextP: p };
-  }
-  return null;
-}
-function renderEpg() {
-  CHANNELS.forEach(function (ch, i) {
-    var el = epgEls[i]; if (!el) return;
-    var info = epgNowNext(ch.name);
-    if (info && info.nowP) { el.textContent = "İndi: " + info.nowP.t + " · " + fmtTime(info.nowP.s) + "–" + fmtTime(info.nowP.e); el.style.display = "block"; }
-    else { el.style.display = "none"; }
-  });
-  if (playerActive) {
-    var cur = epgNowNext(CHANNELS[curChannel].name);
-    if (cur && cur.nowP) {
-      ovEpg.textContent = "EPG İndi: " + cur.nowP.t + " (" + fmtTime(cur.nowP.s) + "–" + fmtTime(cur.nowP.e) + ")" + (cur.nextP ? " · Sonra: " + cur.nextP.t + " (" + fmtTime(cur.nextP.s) + ")" : "");
-      ovEpg.style.display = "block";
-    } else { ovEpg.style.display = "none"; }
-  }
-}
-(function loadEpg() {
-  fetchJson("epg.json", function (err, data) {
-    if (!err && data) { EPG = data; renderEpg(); }
-  });
-})();
-setInterval(renderEpg, 60000);
-
-if ("serviceWorker" in navigator) {
-  try { navigator.serviceWorker.register("sw.js").catch(function () {}); } catch (e) {}
-}
-
-</script>
+<script src="core.js"></script>
+<script src="player.js"></script>
 </body>
 </html>

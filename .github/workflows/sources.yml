@@ -2,7 +2,7 @@ name: Check AzTV sources
 
 on:
   schedule:
-    - cron: "20 5 * * 1,4,6"
+    - cron: "17 */3 * * *"
   workflow_dispatch:
 
 permissions:
@@ -20,17 +20,17 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.x"
-      - name: Check every channel source and write status.json
+      - name: Check every channel source, refresh canlitv hashes and write status.json
         run: python3 scripts/check_sources.py
-      - name: Commit status.json if changed
+      - name: Commit channels.json / status.json if changed
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add status.json
+          git add channels.json status.json
           if git diff --cached --quiet; then
-            echo "status.json unchanged"
+            echo "channels.json və status.json dəyişməyib"
           else
-            git commit -m "Mənbələr yoxlanıldı (avtomatik)"
+            git commit -m "Mənbələr yoxlanıldı, hash-lər yeniləndi (avtomatik)"
             git pull --rebase origin main
-            git push
+            git push || (sleep 5; git pull --rebase origin main; git push)
           fi
