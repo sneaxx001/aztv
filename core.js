@@ -141,16 +141,18 @@
       var st = channelStatus(ch.name);
       if (!st || !st.sources) return;
       var ok = [], bad = [];
-      ch.sources.forEach(function (u) {
+      ch.sources.forEach(function (u, idx) {
         var r = st.sources[u];
         if (r && r.ok) {
-          /* Yüksək gecikməli PDT mənbələri (məs. rəsmi atv.az axını ~30 san)
-             aşağı gecikməli mənbələrdən sonra gəlsin; qalanlarda sürətə görə. */
-          var cls = (r.pdtFuture || typeof r.pdtLag !== "number" || r.pdtLag <= 12) ? 0 : 1;
-          ok.push({ u: u, cls: cls, ms: r.ms || 0 });
+          /* 0: normal / aşağı gecikməli; 1: yüksək gecikməli PDT (rəsmi
+             atv.az ~30 san); 2: səssiz audiolu mənbə (məs. GunAz tv.gunaz.tv).
+             Eyni sinifdə curator sırası saxlanılır. */
+          var cls = (r.audioSilent || r.audioMissing) ? 2 :
+            ((r.pdtFuture || typeof r.pdtLag !== "number" || r.pdtLag <= 12) ? 0 : 1);
+          ok.push({ u: u, cls: cls, idx: idx });
         } else bad.push({ u: u });
       });
-      ok.sort(function (a, b) { return (a.cls - b.cls) || (a.ms - b.ms); });
+      ok.sort(function (a, b) { return (a.cls - b.cls) || (a.idx - b.idx); });
       var ordered = ok.concat(bad).map(function (x) { return x.u; });
       if (ordered.length === ch.sources.length) ch.sources = ordered;
     });
@@ -159,7 +161,14 @@
   function sourceLine(ch) {
     var st = channelStatus(ch.name);
     var fresh = statusAt && Date.now() - statusAt <= 72 * 3600 * 1000;
-    if (st && fresh && st.working > 0) return st.working + "/" + st.total + " mənbə təsdiqlənib";
+    if (st && fresh && st.working > 0) {
+      var silent = 0;
+      if (st.sources) for (var u in st.sources) {
+        var r = st.sources[u];
+        if (r && r.ok && (r.audioSilent || r.audioMissing)) silent++;
+      }
+      return st.working + "/" + st.total + " mənbə təsdiqlənib" + (silent ? " · " + silent + " səssiz" : "");
+    }
     if (ch.sources && ch.sources.length > 1) return ch.sources.length + " mənbə (avtomatik keçid)";
     return "canlı mənbə";
   }

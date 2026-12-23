@@ -1,6 +1,6 @@
 /* AzTV service worker: shell is cached; channels/status/EPG are network-first
    so the TV always gets fresh data when online, and still opens offline. */
-var CACHE = "aztv-shell-v5";
+var CACHE = "aztv-shell-v6";
 var SHELL = ["index.html", "hls.min.js", "core.js", "player.js", "icon.png", "manifest.webmanifest"];
 
 self.addEventListener("install", function (event) {

@@ -26,7 +26,11 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
     (`endSN` dəyişməsi) server saatı ilə lövbərlənir.
   Nişan `● CANLI · canlıdan ~N san` faktiki gecikməni göstərir; Sinxron
   panelində hansı dəlilin istifadə olunduğu, seq/PDT, targetduration, minimum
-  təhlükəsiz gecikmə və saat fərqi göstərilir.
+  təhlükəsiz gecikmə və saat fərqi göstərilir. Kanal/mənbə dəyişəndə nişan
+  görünür və **7 saniyədən sonra** yumşaq şəkildə gizlədilir (ekrandan
+  silinmir); pult/siçan hərəkəti və ya Sinxron paneli açılanda qısa müddət
+  yenidən görünür. Xəbərdarlıqlar (`CANLI DEYİL · VOD`, yüklənmə, bərpa/xəta)
+  həmişə açıq qalır.
 - **Təmiz mənbələr** — yalnız CORS verən, video/audio axını real dekodlanan və
   pleylisti irəliləyən mənbələr saxlanılıb. Keyfiyyət variantları master
   pleylistdə birləşdirilib; köhnə/gecikmiş restreamlər, Referer saxtalaşdırma
@@ -38,9 +42,32 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   edir və faktiki gecikmə həmin minimumda sabit saxlanılır (nişan faktiki
   gecikməni göstərir). Yüksək gecikməli mənbələrdə (məs. PDT gecikməsi 20+ san
   olan rəsmi axınlar) hədəf 30 san seçməklə dəqiq sinxron mümkündür.
-- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v5`) qabığı keşləyir,
+- **Uyğunlaşan təhlükəsizlik** — minimum marja real ən uzun seqmentdən
+  (`maxFrag`) və targetduration-dan hesablanır: `baseSafety = segDur + marja`
+  (`marja = 1.3–2.6 san`). Qısa donma (buffer boşalması >0.8 san) və ya watchdog
+  bərpası baş verəndə həmin mənbə üçün əlavə marja +1.0…+1.5 san artır və
+  `localStorage`-da (`aztv.stability.v1`, 12 saat, saatda 0.2 san azalır, maks
+  +7 san) saxlanılır. Beləliklə yavaş CDN-li mənbə sonrakı dövrdə daha çox
+  buffer saxlayıb donmur, digər kanallar isə aşağı gecikmədə qalır.
+  Sıçrayış (snap) yalnız hədəf buffer-də kifayət qədər qabaqcadan
+  (`min(6 san, 0.55×segDur)`) olduqda edilir; sürət düzəlişi yalnız buffer
+  kifayət edəndə işə düşür (`0.93–1.15×`). Watchdog limitləri də seqment
+  uzunluğuna görə miqyaslanır.
+- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v6`) qabığı keşləyir,
   `channels.json` / `status.json` / `epg.json` həmişə şəbəkədən (network-first)
   gəlir.
+
+## Problemli kanallar (Faza 2 nəticələri)
+
+| Kanal | Mənbə | Vəziyyət |
+|---|---|---|
+| ATV (Azad TV) | `lives.atv.az` (PDT) | Stabil, donma/sıçrayış yoxdur; gecikmə ~26 san mənbənin öz PDT gecikməsi (~23 san) səbəbindən |
+| İdman TV | `yodaplayer.yodacdn.net` (rəsmi) + `canlitv` ehtiyat | Rəsmi yoda tokeni brauzerdə hər istifadəçi IP-si üçün alınır; ilk mənbə, ~8–9 san, stabil |
+| AzStar TV | `live.livestreamtv.ca` (PDT) | Stabil, 0 sıçrayış; ~14 san (PDT özü ~7–9 san + 6 san seqment) |
+| Ayaz TV | `janya-ayaztv.vgcdn.net` | Virtual anchor, ~9–11 san; CDN bəzən yeni seqmenti gec verir, uyğunlaşan marja + watchdog bərpa edir |
+| EL TV | `live.eltv.az` | Stabil, 0 donma; ~23 san (TD=20 san + ehtiyat; mənbənin özü belədir) |
+| Muz TV (MTV AZ) | `canlitv /live/mtv.stream` | Köhnə “VIP” xətası IPTV reseller cihaz limiti idi; rəsmi RTMP ölüdür; yeni mənbə real MTV AZ 1080p, səs normal, ~8 san |
+| GunAz TV | `canlitv /live/gunaztv.stream` | `tv.gunaz.tv` ölü (404); canlitv mənbəyi səsli və stabil, ~9 san |
 
 ## Fayllar
 
@@ -48,11 +75,14 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   pəncərəsi (⏱ Sinxron paneli daxil)
 - `core.js` — saat kalibrləməsi, `localStorage` vəziyyəti (`targetDelay`,
   səs, son kanal), `channels.json` / `status.json` / `epg.json` yükləmə,
-  `status.json` sıralaması (72 saatdan təzədirsə yalnız işlək mənbələri önə çəkir,
-  heç bir mənbəni silmir), EPG, ana səhifə pultu
-- `player.js` — hls.js (tənzimlənmiş ABR, `liveSyncDurationCount: 2`,
-  back-buffer 0), canlı kənar modeli, watchdog, mənbə keçidi, VOD aşkarlanması,
-  sinxron idarəetməsi, pult/siçan hadisələri, `AZ.getDebug()` diaqnostikası
+  `status.json` sıralaması (72 saatdan təzədirsə işlək mənbələri önə çəkir:
+  əvvəl normal/aşağı gecikməli, sonra yüksək gecikməli PDT, sonra səssiz/səssiz
+  audio mənbələri; heç bir mənbəni silmir), EPG, ana səhifə pultu
+- `player.js` — hls.js (tənzimlənmiş ABR, ilkin sinxron `liveSyncDuration`
+  saniyə ilə, `backBufferLength: 15`, dinamik `maxBufferLength`), canlı kənar
+  modeli, uyğunlaşan təhlükəsizlik, watchdog, mənbə keçidi, yoda resolver,
+  VOD aşkarlanması, sinxron idarəetməsi, 7 san nişan gizlətmə və fəaliyyətdə
+  göstərmə, pult/siçan hadisələri, `AZ.getDebug()` diaqnostikası
 - `channels.json` — 32 kanal / 37 canlı HLS mənbəyi (loqolar, `canlitv` səhifə
   yolu daxil)
 - `status.json` — yoxlama nəticəsi: hər mənbə üçün `ok`, `ms`, `cors`,
@@ -72,7 +102,13 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   4. `ENDLIST`/VOD aşkarlanır, pleylistin seqmenti irəliləyənədək sorğulanır
      (canlılıq sübutu);
   5. PDT varsa server `Date` başlığına görə kalibrlənmiş saatla `pdtLag`
-     hesablanır; gələcəyə aid PDT `pdtFuture: true` ilə işarələnir.
+     hesablanır; gələcəyə aid PDT `pdtFuture: true` ilə işarələnir;
+  6. seqmentin audio axını `ffmpeg volumedetect` ilə yoxlanılır: audio yoxdursa
+     `audioMissing`, maks. səs səviyyəsi ≤ -70 dB olarsa `audioSilent` işarəsi
+     qoyulur və mənbə sıralamada geriyə keçir;
+  7. `yodaplayer.yodacdn.net` səhifələri (`idman`, `azertv`, `medeniyyet`)
+     HTML-dən `data-token` çıxarılıb `str2.yodacdn.net/<kanal>/index.m3u8?token=…`
+     birbaşa URL kimi yoxlanılır (token IP-yə bağlıdır, brauzerdə ayrıca alınır).
 - `scripts/build_epg.py` — operativmm.az + epg.today + epg.iptvx.one proqramlarını birləşdirir
 - `.github/workflows/sources.yml` — hər 3 saatdan bir mənbələri yoxlayır və
   `status.json`-u commit/push edir. Runner ABŞ-da olduğu üçün:

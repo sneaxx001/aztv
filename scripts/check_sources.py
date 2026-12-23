@@ -502,11 +502,67 @@ def validate_media(data, label):
             pass
 
 
+def probe_audio(data, has_audio):
+    """Return (missing, silent, max_db). Detects video-only streams and
+    audio tracks that decode to digital silence (e.g. GunAz source 1)."""
+    if not has_audio:
+        return True, False, None
+    if not FFMPEG:
+        return False, False, None
+    fd, tmp = tempfile.mkstemp(prefix="aztv-aud-", suffix=".bin")
+    try:
+        with os.fdopen(fd, "wb") as f:
+            f.write(data)
+        try:
+            p = subprocess.run(
+                [FFMPEG, "-v", "info", "-nostdin", "-i", tmp, "-vn", "-af",
+                 "volumedetect", "-f", "null", "-"],
+                capture_output=True, timeout=25)
+        except subprocess.TimeoutExpired:
+            return False, False, None
+        err = (p.stderr or b"").decode("utf-8", "ignore")
+        mv = re.search(r"max_volume:\s*(-?[\d.]+)\s*dB", err)
+        if not mv:
+            return False, False, None
+        max_db = float(mv.group(1))
+        return False, (max_db <= -70.0), max_db
+    finally:
+        try:
+            os.unlink(tmp)
+        except Exception:
+            pass
+
+
+YODA_CHANNELS = {"idman": "idmantele", "azertv": "azertv", "medeniyyet": "medeniyyettele"}
+
+
+def resolve_media_url(url):
+    """Yoda official player pages embed a short-lived, client-IP-bound token.
+    Resolve e.g. https://yodaplayer.yodacdn.net/idman/index.php to the stream
+    master URL. Returns None if the page/token cannot be resolved."""
+    m = re.match(r"https?://yodaplayer\.yodacdn\.net/([a-z0-9_-]+)/index\.php", url, re.I)
+    if not m:
+        return url
+    cid = YODA_CHANNELS.get(m.group(1).lower())
+    if not cid:
+        return url
+    pg = http_get(url, headers=site_headers())
+    html = pg["body"].decode("utf-8", "ignore")
+    tok = re.search(r'data-token="([^"]+)"', html)
+    if pg["status"] != 200 or not tok:
+        return None
+    return f"https://str2.yodacdn.net/{cid}/index.m3u8?token={tok.group(1)}"
+
+
 def check_source(url, advance_timeout=None):
     out = {"ok": False, "ms": None, "checkedAt": now_iso()}
     t0 = time.monotonic()
     try:
-        r = http_get(url, headers=site_headers())
+        eff_url = resolve_media_url(url)
+        if not eff_url:
+            out["error"] = "yoda player token alınmadı"
+            return out
+        r = http_get(eff_url, headers=site_headers())
         out["http"] = r["status"]
         off_info = None
         if r.get("offset_ms") is not None:
@@ -517,7 +573,7 @@ def check_source(url, advance_timeout=None):
             out["cors"] = cors_ok(r["acao"])
             return out
         cors = cors_ok(r["acao"])
-        media_url = r["final"] or url
+        media_url = r["final"] or eff_url
         media_txt = txt
         variant_used = None
         # Follow master playlists (max 2 levels)
@@ -612,13 +668,21 @@ def check_source(url, advance_timeout=None):
         if not cors:
             out["error"] = "missing CORS header"
             return out
-        vok, codecs, verr = validate_media(seg_body, url)
+        vok, codecs, verr = validate_media(seg_body, eff_url)
         out["bytes"] = len(seg_body)
         if codecs:
             out["codecs"] = codecs
         if not vok:
             out["error"] = verr or "segment validation failed"
             return out
+        if FFPROBE and codecs and ":" in codecs:
+            missing, silent, max_db = probe_audio(seg_body, "audio:" in codecs)
+            if max_db is not None:
+                out["audioDb"] = round(max_db, 1)
+            if missing:
+                out["audioMissing"] = True
+            elif silent:
+                out["audioSilent"] = True
         out["ms"] = int((time.monotonic() - t0) * 1000)
         # PDT lag
         if media["edge_ms"] is not None:
@@ -747,6 +811,10 @@ def main():
                 extra.append(f"codecs={res.get('codecs')}")
             if res.get("pdtLag") is not None:
                 extra.append(f"pdtLag={res['pdtLag']}s")
+            if res.get("audioSilent"):
+                extra.append(f"audioSILENT({res.get('audioDb')}dB)")
+            if res.get("audioMissing"):
+                extra.append("audioMISSING")
             extra.append(f"adv={res.get('advanced')}")
             ms_txt = str(res["ms"]) if res.get("ms") is not None else "-"
             print(f"{tag} {ms_txt:>6}ms cors={res.get('cors')} {' '.join(extra)} {u} {res.get('error', '')}",

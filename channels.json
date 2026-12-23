@@ -88,6 +88,7 @@
       "name": "İdman TV",
       "logo": "https://yoda.az/logos/idman.svg",
       "sources": [
+        "https://yodaplayer.yodacdn.net/idman/index.php",
         "https://yayin2.canlitv.fun/live/idmantv.stream/playlist.m3u8?hash=0f3c1f1f5ea6e1c5e73ae05cb77400f4"
       ],
       "canlitv": "/idman-tv"
@@ -131,7 +132,7 @@
       "name": "Muz TV",
       "logo": "https://i.imgur.com/CjySP1V.png",
       "sources": [
-        "https://bjzyuf7c.otttv.pw/iptv/PVFZ87KXVB7CRKU5522SXEKT/2191/index.m3u8"
+        "https://yayin2.canlitv.fun/live/mtv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ]
     },
     {
@@ -164,7 +165,6 @@
       "name": "GunAz TV",
       "logo": "https://gunaz.tv/frontend/images/logo.png",
       "sources": [
-        "https://tv.gunaz.tv/hls/live.m3u8",
         "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=bf441a6832871d6280cdc3b4ba49e75c"
       ],
       "canlitv": "/gunaz-tv"
