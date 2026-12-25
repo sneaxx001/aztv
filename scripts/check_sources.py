@@ -293,6 +293,28 @@ def parse_master(text, base):
     return out
 
 
+def parse_audio_renditions(text, base):
+    """Return list of audio rendition URLs (#EXT-X-MEDIA:TYPE=AUDIO ... URI)."""
+    out = []
+    for ln in text.splitlines():
+        ln = ln.strip()
+        if not ln.startswith("#EXT-X-MEDIA:"):
+            continue
+        attrs = parse_attrs(ln.split(":", 1)[1])
+        if attrs.get("TYPE", "").upper() != "AUDIO":
+            continue
+        uri = attrs.get("URI")
+        if not uri:
+            continue
+        out.append({
+            "url": urllib.parse.urljoin(base, uri),
+            "default": attrs.get("DEFAULT", "YES").upper() != "NO",
+            "group": attrs.get("GROUP-ID", ""),
+        })
+    out.sort(key=lambda a: 0 if a["default"] else 1)
+    return out
+
+
 def pick_variant(variants):
     """Pick a reasonable variant: highest bandwidth <= 2.5 Mbps, else lowest."""
     if not variants:
@@ -491,9 +513,25 @@ def validate_media(data, label):
             except subprocess.TimeoutExpired:
                 return False, codecs, "ffmpeg decode timeout"
             if p2.returncode != 0 or not p2.stdout:
-                err = (p2.stderr or b"").decode("utf-8", "ignore").strip()
-                first = err.splitlines()[-1] if err else f"rc={p2.returncode}, 0 bytes"
-                return False, codecs, "ffmpeg decode: " + first[:110]
+                # Bəzi canlı enkoderlər (məs. catcast) seqmenti GOP ortasında
+                # kəsir: ilk kadrlar SPS/PPS-siz gəlir, amma seqmentin içində
+                # IDR + SPS/PPS var və brauzer hls.js onları dekod edə bilir.
+                # Belə halda "tolerant" rejimdə yenidən yoxlayırıq: yalnız
+                # həqiqətən heç bir kadr çıxmazsa mənbə xətalı sayılır.
+                p3 = None
+                try:
+                    p3 = subprocess.run(
+                        [FFMPEG, "-v", "error", "-nostdin", "-err_detect",
+                         "ignore_err", "-fflags", "+discardcorrupt", "-i", tmp,
+                         "-map", "0:v:0", "-frames:v", "3", "-an", "-sn", "-dn",
+                         "-f", "rawvideo", "-pix_fmt", "gray", "pipe:1"],
+                        capture_output=True, timeout=25)
+                except subprocess.TimeoutExpired:
+                    return False, codecs, "ffmpeg decode timeout"
+                if p3 is None or p3.returncode != 0 or not p3.stdout:
+                    err = (p2.stderr or b"").decode("utf-8", "ignore").strip()
+                    first = err.splitlines()[-1] if err else f"rc={p2.returncode}, 0 bytes"
+                    return False, codecs, "ffmpeg decode: " + first[:110]
         return True, codecs, ""
     finally:
         try:
@@ -576,6 +614,7 @@ def check_source(url, advance_timeout=None):
         media_url = r["final"] or eff_url
         media_txt = txt
         variant_used = None
+        audio_rendition_url = None
         # Follow master playlists (max 2 levels)
         for _ in range(2):
             if "#EXT-X-STREAM-INF" not in media_txt:
@@ -586,6 +625,9 @@ def check_source(url, advance_timeout=None):
                 out["error"] = "master playlist has no variant"
                 out["cors"] = cors
                 return out
+            audios = parse_audio_renditions(media_txt, media_url)
+            if audios:
+                audio_rendition_url = audios[0]["url"]
             variant_used = pick["url"]
             rv = http_get(pick["url"], headers=site_headers())
             vtxt = rv["body"].decode("utf-8", "ignore")
@@ -628,6 +670,7 @@ def check_source(url, advance_timeout=None):
         seg_body = b""
         seg_ok = False
         seg_err = ""
+        codecs = ""
         for su in seg_urls:
             try:
                 with host_lock(su):
@@ -655,7 +698,16 @@ def check_source(url, advance_timeout=None):
                     except Exception as e:  # noqa: BLE001
                         seg_err = f"init segment {type(e).__name__}: {e}"[:120]
                         continue
-                seg_body = init_body + body
+                cand = init_body + body
+                # Son seqment bəzən zədəli ola bilər (məs. catcast GOP ortası
+                # kəsimi): yalnız o seqmenti yoxlamaq əvəzinə, əvvəlki seqmentə
+                # də keçib real kadr dekodunu təsdiqləyirik.
+                vok, vcodecs, verr = validate_media(cand, eff_url)
+                if not vok:
+                    seg_err = verr or "segment validation failed"
+                    continue
+                seg_body = cand
+                codecs = vcodecs
                 seg_ok = True
                 break
             except Exception as e:  # noqa: BLE001
@@ -668,15 +720,67 @@ def check_source(url, advance_timeout=None):
         if not cors:
             out["error"] = "missing CORS header"
             return out
-        vok, codecs, verr = validate_media(seg_body, eff_url)
         out["bytes"] = len(seg_body)
+        # Ayrı audio rendition (məs. Son Ümid: video və audio ayrı playlist-lərdə)
+        audio_body = b""
+        if audio_rendition_url and "audio:" not in codecs:
+            audio_err = ""
+            try:
+                ra = http_get(audio_rendition_url, headers=site_headers())
+                atxt = ra["body"].decode("utf-8", "ignore")
+                if ra["status"] != 200 or not is_m3u8(atxt):
+                    audio_err = f"audio playlist HTTP {ra['status']} / not m3u8"
+                else:
+                    cors = cors and cors_ok(ra["acao"])
+                    am = parse_media(atxt, ra["final"] or audio_rendition_url)
+                    asegs = am["segments"]
+                    if not asegs:
+                        audio_err = "audio playlist has no segment"
+                    else:
+                        for asu in list(reversed(asegs[-2:])):
+                            try:
+                                with host_lock(asu):
+                                    ab, ah = download(asu)
+                                if ah["status"] not in (200, 206) or not ab:
+                                    audio_err = f"audio segment HTTP {ah['status']}"
+                                    continue
+                                if not cors_ok(ah["acao"]):
+                                    audio_err = "audio segment missing CORS"
+                                    continue
+                                cors = cors and cors_ok(ah["acao"])
+                                ainit = b""
+                                if am["map"]:
+                                    with host_lock(am["map"]):
+                                        ib, ih = download(am["map"])
+                                    if ih["status"] not in (200, 206) or not ib:
+                                        audio_err = f"audio init HTTP {ih['status']}"
+                                        continue
+                                    if not cors_ok(ih["acao"]):
+                                        audio_err = "audio init missing CORS"
+                                        continue
+                                    cors = cors and cors_ok(ih["acao"])
+                                    ainit = ib
+                                audio_body = ainit + ab
+                                audio_err = ""
+                                break
+                            except Exception as e:  # noqa: BLE001
+                                audio_err = f"audio segment {type(e).__name__}: {e}"[:120]
+            except Exception as e:  # noqa: BLE001
+                audio_err = f"audio playlist {type(e).__name__}: {e}"[:120]
+            out["cors"] = cors
+            if audio_err:
+                out["error"] = audio_err
+                return out
+            codecs = codecs + ",audio:aac"
+            out["audioRendition"] = True
         if codecs:
             out["codecs"] = codecs
-        if not vok:
-            out["error"] = verr or "segment validation failed"
+        if not cors:
+            out["error"] = "missing CORS header"
             return out
         if FFPROBE and codecs and ":" in codecs:
-            missing, silent, max_db = probe_audio(seg_body, "audio:" in codecs)
+            has_audio = "audio:" in codecs
+            missing, silent, max_db = probe_audio(audio_body if audio_body else seg_body, has_audio)
             if max_db is not None:
                 out["audioDb"] = round(max_db, 1)
             if missing:

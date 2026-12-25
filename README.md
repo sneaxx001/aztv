@@ -84,7 +84,10 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   VOD aşkarlanması, sinxron idarəetməsi, 7 san nişan gizlətmə və fəaliyyətdə
   göstərmə, pult/siçan hadisələri, `AZ.getDebug()` diaqnostikası
 - `channels.json` — 32 kanal / 37 canlı HLS mənbəyi (loqolar, `canlitv` səhifə
-  yolu daxil)
+  yolu daxil; Muz TV və MTV Azərbaycan eyni rəsmi MTV AZ axınını paylaşır,
+  ona görə unikal URL sayı 36-dır; Muz TV əvvəl `canlitv` səhifəsi olmadığı
+  üçün hash-i avtomatik yenilənmirdi — indi `/mtv-azerbaijan` səhifəsinə
+  bağlıdır)
 - `status.json` — yoxlama nəticəsi: hər mənbə üçün `ok`, `ms`, `cors`,
   `codecs`, `targetDuration`, `pdtLag` (və ya `null`), `advanced`, `live`,
   `seqDelta`, `error`, `checkedAt`; `hashRefresh` hesabatı
@@ -98,14 +101,21 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   2. manifest → master varsa ən uyğun variant (≤2.5 Mbit, yoxdursa ən aşağı) →
      media pleylist; CORS hər mərhələdə yoxlanılır;
   3. ən son seqment (+ fMP4 üçün `EXT-X-MAP` init) endirilir, ffprobe ilə
-     audio/video axınları, ffmpeg ilə real kadr dekodu yoxlanılır;
+     audio/video axınları, ffmpeg ilə real kadr dekodu yoxlanılır. Bəzi canlı
+     enkoderlər (məs. catcast) seqmenti GOP ortasında kəsir və ilk kadrlar
+     SPS/PPS-siz olur; belə halda yoxlama `-err_detect ignore_err
+     -fflags +discardcorrupt` ilə təkrarlanır və yalnız həqiqətən heç bir kadr
+     çıxmazsa mənbə xətalı sayılır;
   4. `ENDLIST`/VOD aşkarlanır, pleylistin seqmenti irəliləyənədək sorğulanır
      (canlılıq sübutu);
   5. PDT varsa server `Date` başlığına görə kalibrlənmiş saatla `pdtLag`
      hesablanır; gələcəyə aid PDT `pdtFuture: true` ilə işarələnir;
   6. seqmentin audio axını `ffmpeg volumedetect` ilə yoxlanılır: audio yoxdursa
      `audioMissing`, maks. səs səviyyəsi ≤ -70 dB olarsa `audioSilent` işarəsi
-     qoyulur və mənbə sıralamada geriyə keçir;
+     qoyulur və mənbə sıralamada geriyə keçir. Master pleylistdə ayrı audio
+     rendition varsa (məs. Son Ümid TV: `#EXT-X-MEDIA:TYPE=AUDIO ... URI`),
+     həmin audio pleylist/seqment də endirilib yoxlanılır və `audioRendition`
+     qeyd olunur (səssiz audio ilə səhvən `audioMissing` verilmir);
   7. `yodaplayer.yodacdn.net` səhifələri (`idman`, `azertv`, `medeniyyet`)
      HTML-dən `data-token` çıxarılıb `str2.yodacdn.net/<kanal>/index.m3u8?token=…`
      birbaşa URL kimi yoxlanılır (token IP-yə bağlıdır, brauzerdə ayrıca alınır).
