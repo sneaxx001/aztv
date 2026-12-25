@@ -53,7 +53,7 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   (`min(6 san, 0.55×segDur)`) olduqda edilir; sürət düzəlişi yalnız buffer
   kifayət edəndə işə düşür (`0.93–1.15×`). Watchdog limitləri də seqment
   uzunluğuna görə miqyaslanır.
-- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v6`) qabığı keşləyir,
+- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v7`) qabığı keşləyir,
   `channels.json` / `status.json` / `epg.json` həmişə şəbəkədən (network-first)
   gəlir.
 
@@ -65,9 +65,13 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
 | İdman TV | `yodaplayer.yodacdn.net` (rəsmi) + `canlitv` ehtiyat | Rəsmi yoda tokeni brauzerdə hər istifadəçi IP-si üçün alınır; ilk mənbə, ~8–9 san, stabil |
 | AzStar TV | `live.livestreamtv.ca` (PDT) | Stabil, 0 sıçrayış; ~14 san (PDT özü ~7–9 san + 6 san seqment) |
 | Ayaz TV | `janya-ayaztv.vgcdn.net` | Virtual anchor, ~9–11 san; CDN bəzən yeni seqmenti gec verir, uyğunlaşan marja + watchdog bərpa edir |
-| EL TV | `live.eltv.az` | Stabil, 0 donma; ~23 san (TD=20 san + ehtiyat; mənbənin özü belədir) |
-| Muz TV (MTV AZ) | `canlitv /live/mtv.stream` | Köhnə “VIP” xətası IPTV reseller cihaz limiti idi; rəsmi RTMP ölüdür; yeni mənbə real MTV AZ 1080p, səs normal, ~8 san |
+| EL TV | `live.eltv.az` | TD şişirdilib (20 san), real seqmentlər ~10–15 san və pəncərə cəmi 3 seqmentdir; `segDur = max(maxFrag, TD/2)` və ilkin sinxron real `maxFrag` ilə hesablanır → gecikmə ~36 san-dan ~13–20 sana düşdü, donmalar azaldı. Mənbənin tək variantı 640x360 @ ~3.9 Mbit və server tez-tez yavaş seqment verir (~3–10 Mbit); zəif internetdə nadir donma mənbənin özünün bitrate səbəbidir, alternativ keyfiyyət axını yoxdur |
+| Muz TV (MTV AZ) | `canlitv /live/mtv.stream` | Köhnə “VIP” xətası IPTV reseller cihaz limiti idi; rəsmi RTMP ölüdür; yeni mənbə real MTV AZ 1080p, səs normal, ~8 san. Muz TV canlitv səhifəsi (`/mtv-azerbaijan`, `canlitv` sahəsi) əlavə olundu, hash avtomatik yenilənir |
 | GunAz TV | `canlitv /live/gunaztv.stream` | `tv.gunaz.tv` ölü (404); canlitv mənbəyi səsli və stabil, ~9 san |
+| Kanal 65 Music, Now Music AZ, Ulduz Music AZ, Balacan TV | `v2.catcast.tv` | Brauzerdə işləyir (0 donma, 4/4 OK); 10 san seqmentlər → ~13–17 san gecikmə. Enkoder seqmenti bəzən GOP ortasında kəsir (ilk kadrlar PPS-siz), brauzer hls.js onu ötürür; checker bu halda `-err_detect ignore_err` və əvvəlki seqmentə keçidlə yoxlayır |
+| Son Ümid TV | `cdn-sonumidtv.yayin.com.tr/chunklist.m3u8` | Master pleylistdə ayrı audio rendition (`ses-fmp4.m3u8`) var; checker audio rendition-u da yoxlayır, brauzerdə səs real dekodlanır (əvvəl səhvən `audioMissing` sayılırdı). 6 san seqment + PDT ~3 san → ~15 san |
+| Zahra TV | `ak.imamhussein.live/.../alzahra.smil/playlist.m3u8` | Stabil (0 donma), amma mənbənin PDT kənarı divar saatından ~9 san geridir + təhlükəsizlik marjası → ~19–22 san gecikmə |
+| Dünya TV, Show Plus TV | `stream.dunyatv.az` / `rtmp.showplus.tv` | İşləyir; ilk saniyələrdə hədəfə çəkilmə zamanı bir dəfə ~6 san sıçrayış ola bilər, sonra 0 donma |
 
 ## Fayllar
 

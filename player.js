@@ -189,6 +189,15 @@
     });
   }
 
+  function maxFragDur(text) {
+    var re = /#EXTINF:\s*([0-9.]+)/g, m, mx = 0;
+    while ((m = re.exec(text))) {
+      var d = parseFloat(m[1]);
+      if (isFinite(d) && d > mx) mx = d;
+    }
+    return mx;
+  }
+
   function preflight(url) {
     return new Promise(function (resolve) {
       var ctrl = null, timer = null, done = false;
@@ -209,12 +218,12 @@
             return r2.text().then(function (t2) {
               if (t2.indexOf("#EXTM3U") < 0) throw new Error("variant m3u8 deyil");
               var m2 = /#EXT-X-TARGETDURATION:\s*([0-9.]+)/.exec(t2);
-              return { ok: true, td: m2 ? Number(m2[1]) : 0 };
+              return { ok: true, td: m2 ? Number(m2[1]) : 0, frag: maxFragDur(t2) };
             });
           });
         }
         var m1 = /#EXT-X-TARGETDURATION:\s*([0-9.]+)/.exec(text);
-        return { ok: true, td: m1 ? Number(m1[1]) : 0 };
+        return { ok: true, td: m1 ? Number(m1[1]) : 0, frag: maxFragDur(text) };
       }).then(finish).catch(function (err) {
         var msg = err && err.name === "AbortError" ? "timeout" : String((err && err.message) || err).slice(0, 120);
         finish({ ok: false, error: msg });
@@ -327,8 +336,11 @@
     }
     /* Faktiki ən uzun seqment targetduration-dan böyük ola bilər (məs. ATV:
        TD=2, seqment=2.4; AzStar: dəyişkən 5.5–6.8). Ehtiyat həddi hər ikisini
-       nəzərə alır və pleylistin yenilənmə aralığına real marja əlavə edir. */
-    var segDur = Math.max(maxFrag, targetdur, 0.5);
+       nəzərə alır. Eyni zamanda targetduration bəzən real seqmentlərdən qat-qat
+       böyük göstərilir (EL TV: TD=20, seqment ~10 san, hls.js pleylisti ~TD/2
+       aralıqla yeniləyir); ona görə şişirdilmiş TD əvəzinə TD/2 götürülür ki,
+       pəncərə 30 saniyə ikən hədəf gecikmə bütün pəncərəni tutmasın. */
+    var segDur = maxFrag > 0 ? Math.max(maxFrag, targetdur * 0.5, 0.5) : Math.max(targetdur, 0.5);
     var edgeStart = frs.length ? Number(frs[0].start) : Math.max(0, edge - (details.totalduration || 0));
     var windowDur = Number(details.totalduration) || (edge - edgeStart) || segDur;
     /* Təhlükəsiz gecikmə: hls.js pleylisti təxminən targetduration (və ya
@@ -817,7 +829,10 @@
           return;
         }
         s.preflightOk = true;
-        s.preTd = Number(res.td) || 0;
+        /* İlkin sinxron üçün real ən uzun seqmentə üstünlük verilir: bəzi
+           mənbələrdə (EL TV) targetduration şişirdilib (20 san), halbuki
+           seqmentlər ~10 san və hls.js pleylisti ~TD/2 aralıqla yeniləyir. */
+        s.preTd = Number(res.frag) || Number(res.td) || 0;
         s.createdAt = Date.now();
         s.playStartAt = Date.now();
         s.lastProgressAt = Date.now();
