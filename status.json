@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-24T18:43:44+00:00",
+ "updatedAt": "2026-12-25T01:18:08+00:00",
  "origin": "https://sneaxx001.github.io",
  "checker": 2,
  "channels": {
@@ -26,7 +26,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -37,18 +37,18 @@
    "sources": {
     "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8": {
      "ok": true,
-     "ms": 3932,
-     "checkedAt": "2026-12-24T18:42:35+00:00",
+     "ms": 4075,
+     "checkedAt": "2026-12-25T01:17:47+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 2.0,
      "segments": 15,
      "segDur": 2.4,
-     "bytes": 658940,
+     "bytes": 647848,
      "codecs": "ts",
-     "pdtLag": 1.5,
-     "seqDelta": 1,
+     "pdtLag": 3.0,
+     "seqDelta": 2,
      "advanced": true,
      "live": true
     },
@@ -68,7 +68,9 @@
      "pdtLag": 2.1,
      "seqDelta": 0,
      "advanced": true,
-     "live": true
+     "live": true,
+     "carried": true,
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -95,7 +97,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     },
     "https://live.itv.az/itv.m3u8": {
      "ok": true,
@@ -116,7 +118,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -141,7 +143,9 @@
      "pdtLag": null,
      "seqDelta": 1,
      "advanced": true,
-     "live": true
+     "live": true,
+     "carried": true,
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -168,7 +172,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -195,7 +199,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -222,7 +226,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -249,7 +253,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -276,22 +280,22 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     },
     "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8": {
      "ok": true,
-     "ms": 5333,
-     "checkedAt": "2026-12-24T18:42:35+00:00",
+     "ms": 5584,
+     "checkedAt": "2026-12-25T01:17:48+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 3.0,
+     "targetDuration": 2.0,
      "segments": 15,
      "segDur": 2.0,
-     "bytes": 1750656,
+     "bytes": 1410000,
      "codecs": "ts",
-     "pdtLag": 5.6,
-     "seqDelta": 2,
+     "pdtLag": 10.0,
+     "seqDelta": 3,
      "advanced": true,
      "live": true
     }
@@ -322,7 +326,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     },
     "https://yayin2.canlitv.fun/live/idmantv.stream/playlist.m3u8?hash=0f3c1f1f5ea6e1c5e73ae05cb77400f4": {
      "ok": true,
@@ -342,7 +346,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -369,7 +373,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -396,7 +400,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -407,18 +411,18 @@
    "sources": {
     "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8": {
      "ok": true,
-     "ms": 6620,
-     "checkedAt": "2026-12-24T18:42:37+00:00",
+     "ms": 2395,
+     "checkedAt": "2026-12-25T01:17:48+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
      "targetDuration": 6.0,
      "segments": 4,
-     "segDur": 5.68,
-     "bytes": 2686144,
+     "segDur": 6.0,
+     "bytes": 2457536,
      "codecs": "ts",
-     "pdtLag": 1.3,
+     "pdtLag": 7.3,
      "seqDelta": 1,
      "advanced": true,
      "live": true
@@ -432,8 +436,8 @@
    "sources": {
     "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8": {
      "ok": true,
-     "ms": 4567,
-     "checkedAt": "2026-12-24T18:42:37+00:00",
+     "ms": 6138,
+     "checkedAt": "2026-12-25T01:17:49+00:00",
      "http": 200,
      "variants": 4,
      "cors": true,
@@ -441,9 +445,9 @@
      "targetDuration": 6.0,
      "segments": 10,
      "segDur": 6.0,
-     "bytes": 1644248,
+     "bytes": 1618680,
      "codecs": "ts",
-     "pdtLag": -53.2,
+     "pdtLag": -48.4,
      "pdtFuture": true,
      "seqDelta": 1,
      "advanced": true,
@@ -474,7 +478,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -485,19 +489,19 @@
    "sources": {
     "https://live.eltv.az/live/eltv/playlist.m3u8": {
      "ok": true,
-     "ms": 65487,
-     "checkedAt": "2026-12-24T18:42:39+00:00",
+     "ms": 16487,
+     "checkedAt": "2026-12-25T01:17:49+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
      "targetDuration": 20.0,
      "segments": 3,
-     "segDur": 9.6,
-     "bytes": 4496396,
+     "segDur": 5.32,
+     "bytes": 2517696,
      "codecs": "ts",
      "pdtLag": null,
-     "seqDelta": 6,
+     "seqDelta": 3,
      "advanced": true,
      "live": true
     }
@@ -510,15 +514,15 @@
    "sources": {
     "https://stream.ftv.az/live/ftv.m3u8": {
      "ok": true,
-     "ms": 2472,
-     "checkedAt": "2026-12-24T18:42:41+00:00",
+     "ms": 2690,
+     "checkedAt": "2026-12-25T01:17:51+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 4.0,
      "segments": 10,
      "segDur": 2.0,
-     "bytes": 441988,
+     "bytes": 406456,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -550,7 +554,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -577,7 +581,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -588,15 +592,15 @@
    "sources": {
     "https://rtmp.showplus.tv/hls/myshow.m3u8": {
      "ok": true,
-     "ms": 2570,
-     "checkedAt": "2026-12-24T18:42:42+00:00",
+     "ms": 3045,
+     "checkedAt": "2026-12-25T01:17:52+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 5.0,
+     "targetDuration": 4.0,
      "segments": 20,
      "segDur": 4.0,
-     "bytes": 2397000,
+     "bytes": 2684452,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -612,15 +616,15 @@
    "sources": {
     "https://nl.livekadeh.com/hls2/vilayet.m3u8": {
      "ok": true,
-     "ms": 3347,
-     "checkedAt": "2026-12-24T18:42:43+00:00",
+     "ms": 3724,
+     "checkedAt": "2026-12-25T01:17:53+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 6.0,
      "segments": 6,
      "segDur": 6.0,
-     "bytes": 1240612,
+     "bytes": 1279528,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -636,18 +640,18 @@
    "sources": {
     "https://cdn-sonumidtv.yayin.com.tr/sonumidtv/sonumidtv/chunklist.m3u8": {
      "ok": true,
-     "ms": 3776,
-     "checkedAt": "2026-12-24T18:42:44+00:00",
+     "ms": 4467,
+     "checkedAt": "2026-12-25T01:17:53+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
      "targetDuration": 11.0,
      "segments": 6,
-     "segDur": 6.0,
-     "bytes": 1027531,
+     "segDur": 5.4,
+     "bytes": 473021,
      "codecs": "fmp4",
-     "pdtLag": 6.0,
+     "pdtLag": 5.7,
      "seqDelta": 1,
      "advanced": true,
      "live": true
@@ -661,15 +665,15 @@
    "sources": {
     "https://stream.dunyatv.az/live/dunyatv.m3u8": {
      "ok": true,
-     "ms": 2548,
-     "checkedAt": "2026-12-24T18:42:44+00:00",
+     "ms": 3968,
+     "checkedAt": "2026-12-25T01:17:55+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 3.0,
+     "targetDuration": 6.0,
      "segments": 10,
-     "segDur": 2.64,
-     "bytes": 259628,
+     "segDur": 4.17,
+     "bytes": 413224,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -694,7 +698,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -705,15 +709,15 @@
    "sources": {
     "https://a8.radyotelekom.com.tr/p/3326/hybrid/play.m3u8": {
      "ok": true,
-     "ms": 4927,
-     "checkedAt": "2026-12-24T18:42:45+00:00",
+     "ms": 3725,
+     "checkedAt": "2026-12-25T01:17:55+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 4.0,
      "segments": 20,
      "segDur": 4.0,
-     "bytes": 1123488,
+     "bytes": 1139280,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -729,15 +733,15 @@
    "sources": {
     "https://v2.catcast.tv/content/47437/seg-25409996-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 5340,
-     "checkedAt": "2026-12-24T18:42:47+00:00",
+     "ms": 6059,
+     "checkedAt": "2026-12-25T01:17:57+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 1543480,
+     "bytes": 2271416,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -753,15 +757,15 @@
    "sources": {
     "https://v2.catcast.tv/content/48694/seg-25410024-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 8236,
-     "checkedAt": "2026-12-24T18:42:47+00:00",
+     "ms": 4642,
+     "checkedAt": "2026-12-25T01:17:58+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
-     "segDur": 9.0,
-     "bytes": 3913784,
+     "segDur": 10.0,
+     "bytes": 2130040,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -777,15 +781,15 @@
    "sources": {
     "https://v2.catcast.tv/content/50265/seg-25409976-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 6913,
-     "checkedAt": "2026-12-24T18:42:47+00:00",
+     "ms": 9247,
+     "checkedAt": "2026-12-25T01:17:59+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 1209592,
+     "bytes": 1591608,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -801,15 +805,15 @@
    "sources": {
     "https://v2.catcast.tv/content/50634/seg-25745099-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 3430,
-     "checkedAt": "2026-12-24T18:42:50+00:00",
+     "ms": 8192,
+     "checkedAt": "2026-12-25T01:17:59+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 2096952,
+     "bytes": 1429176,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -825,8 +829,8 @@
    "sources": {
     "https://ak.imamhussein.live/alzahratvlive/alzahra.smil/playlist.m3u8": {
      "ok": true,
-     "ms": 8166,
-     "checkedAt": "2026-12-24T18:42:50+00:00",
+     "ms": 5675,
+     "checkedAt": "2026-12-25T01:18:02+00:00",
      "http": 200,
      "variants": 3,
      "cors": true,
@@ -834,9 +838,9 @@
      "targetDuration": 6.0,
      "segments": 10,
      "segDur": 6.0,
-     "bytes": 1665680,
+     "bytes": 646908,
      "codecs": "ts",
-     "pdtLag": 2.5,
+     "pdtLag": 8.7,
      "seqDelta": 1,
      "advanced": true,
      "live": true
@@ -866,7 +870,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -893,7 +897,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   },
@@ -920,10 +924,10 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-24T18:43:44+00:00"
+     "carriedAt": "2026-12-25T01:18:08+00:00"
     }
    }
   }
  },
- "geoBlockedCarried": 18
+ "geoBlockedCarried": 20
 }
