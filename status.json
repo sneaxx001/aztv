@@ -1,5 +1,5 @@
 {
- "updatedAt": "2026-12-28T22:24:23+00:00",
+ "updatedAt": "2026-12-29T07:01:06+00:00",
  "origin": "https://sneaxx001.github.io",
  "checker": 2,
  "channels": {
@@ -11,7 +11,7 @@
     "https://yayin2.canlitv.fun/live/aztv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -25,18 +25,18 @@
    "sources": {
     "https://lives.atv.az:5443/ATV_TV_STREAM/streams/atvcanli.m3u8": {
      "ok": true,
-     "ms": 5699,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "ms": 4599,
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 2.0,
      "segments": 15,
      "segDur": 2.4,
-     "bytes": 633560,
+     "bytes": 635440,
      "codecs": "ts",
-     "pdtLag": 1.3,
-     "seqDelta": 2,
+     "pdtLag": -0.9,
+     "seqDelta": 1,
      "advanced": true,
      "live": true
     },
@@ -58,7 +58,7 @@
      "advanced": true,
      "live": true,
      "carried": true,
-     "carriedAt": "2026-12-28T22:24:23+00:00"
+     "carriedAt": "2026-12-29T07:01:06+00:00"
     }
    }
   },
@@ -70,7 +70,7 @@
     "https://yayin2.canlitv.fun/live/ictimaitv.stream/playlist.m3u8?hash=0087ca2aab4d97a415264fd40095bfcc": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -78,7 +78,7 @@
     "https://live.itv.az/itv.m3u8": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "error": "URLError: <urlopen error timed out>"
     }
    }
@@ -90,16 +90,16 @@
    "sources": {
     "https://rtmp.baku.tv/hls/bakutv.m3u8": {
      "ok": true,
-     "ms": 11045,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "ms": 11474,
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 200,
      "variants": 3,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 5,
-     "segDur": 10.0,
-     "bytes": 1195492,
+     "segDur": 6.76,
+     "bytes": 1033248,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -116,7 +116,7 @@
     "https://yayin2.canlitv.fun/live/spacetv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -131,7 +131,7 @@
     "https://yayin2.canlitv.fun/live/realtv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -146,7 +146,7 @@
     "https://yayin2.canlitv.fun/live/cbcsport.stream/playlist.m3u8?hash=0a3b9fb80455f41e9c2634666ef65ab6": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:42+00:00",
+     "checkedAt": "2026-12-29T06:59:54+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -161,7 +161,7 @@
     "https://yayin2.canlitv.fun/live/medeniyettv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "checkedAt": "2026-12-29T06:59:55+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -176,25 +176,25 @@
     "https://yayin2.canlitv.fun/live/kanals.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "checkedAt": "2026-12-29T06:59:55+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
     },
     "https://lives.atv.az:5443/KANAL-S/streams/kanals.m3u8": {
      "ok": true,
-     "ms": 6680,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "ms": 5903,
+     "checkedAt": "2026-12-29T06:59:55+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 3.0,
+     "targetDuration": 2.0,
      "segments": 15,
      "segDur": 2.0,
-     "bytes": 1563408,
+     "bytes": 1738248,
      "codecs": "ts",
-     "pdtLag": 11.8,
-     "seqDelta": 2,
+     "pdtLag": 14.2,
+     "seqDelta": 3,
      "advanced": true,
      "live": true
     }
@@ -208,7 +208,7 @@
     "https://yodaplayer.yodacdn.net/idman/index.php": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "checkedAt": "2026-12-29T06:59:55+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -216,7 +216,7 @@
     "https://yayin2.canlitv.fun/live/idmantv.stream/playlist.m3u8?hash=7c2d86f9b4ef74e667056fe4393d6b60": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "checkedAt": "2026-12-29T06:59:55+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -231,7 +231,7 @@
     "https://yayin2.canlitv.fun/live/arb.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:43+00:00",
+     "checkedAt": "2026-12-29T06:59:56+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -246,7 +246,7 @@
     "https://yayin2.canlitv.fun/live/arb24.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:44+00:00",
+     "checkedAt": "2026-12-29T06:59:56+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -260,18 +260,18 @@
    "sources": {
     "https://live.livestreamtv.ca/azstar/amlst:azstar/playlist.m3u8": {
      "ok": true,
-     "ms": 3085,
-     "checkedAt": "2026-12-28T22:23:44+00:00",
+     "ms": 2906,
+     "checkedAt": "2026-12-29T06:59:56+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
-     "targetDuration": 6.0,
+     "targetDuration": 7.0,
      "segments": 4,
-     "segDur": 6.0,
-     "bytes": 2051456,
+     "segDur": 5.6,
+     "bytes": 1946176,
      "codecs": "ts",
-     "pdtLag": 6.6,
+     "pdtLag": 8.5,
      "seqDelta": 1,
      "advanced": true,
      "live": true
@@ -285,8 +285,8 @@
    "sources": {
     "https://janya-ayaztv.vgcdn.net/ptnr-WebApp/title-Ayaz_TV/v1/vglive-sk-934820/main.m3u8": {
      "ok": true,
-     "ms": 7303,
-     "checkedAt": "2026-12-28T22:23:44+00:00",
+     "ms": 5097,
+     "checkedAt": "2026-12-29T06:59:56+00:00",
      "http": 200,
      "variants": 4,
      "cors": true,
@@ -294,9 +294,9 @@
      "targetDuration": 6.0,
      "segments": 10,
      "segDur": 6.0,
-     "bytes": 1630524,
+     "bytes": 1650828,
      "codecs": "ts",
-     "pdtLag": -56.5,
+     "pdtLag": -51.9,
      "pdtFuture": true,
      "seqDelta": 1,
      "advanced": true,
@@ -312,7 +312,7 @@
     "https://yayin2.canlitv.fun/live/mtv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:47+00:00",
+     "checkedAt": "2026-12-29T06:59:58+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -326,19 +326,19 @@
    "sources": {
     "https://live.eltv.az/live/eltv/playlist.m3u8": {
      "ok": true,
-     "ms": 36102,
-     "checkedAt": "2026-12-28T22:23:47+00:00",
+     "ms": 66770,
+     "checkedAt": "2026-12-29T06:59:59+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
      "targetDuration": 20.0,
      "segments": 3,
-     "segDur": 10.0,
-     "bytes": 4730832,
+     "segDur": 9.28,
+     "bytes": 4593028,
      "codecs": "ts",
      "pdtLag": null,
-     "seqDelta": 3,
+     "seqDelta": 6,
      "advanced": true,
      "live": true
     }
@@ -351,18 +351,18 @@
    "sources": {
     "https://stream.ftv.az/live/ftv.m3u8": {
      "ok": true,
-     "ms": 2771,
-     "checkedAt": "2026-12-28T22:23:48+00:00",
+     "ms": 2884,
+     "checkedAt": "2026-12-29T06:59:59+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 3.0,
+     "targetDuration": 4.0,
      "segments": 10,
-     "segDur": 3.16,
-     "bytes": 764408,
+     "segDur": 2.08,
+     "bytes": 510608,
      "codecs": "ts",
      "pdtLag": null,
-     "seqDelta": 1,
+     "seqDelta": 2,
      "advanced": true,
      "live": true
     }
@@ -376,7 +376,7 @@
     "https://yayin2.canlitv.fun/live/xezertv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:49+00:00",
+     "checkedAt": "2026-12-29T07:00:01+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -391,7 +391,7 @@
     "https://yayin2.canlitv.fun/live/gunaztv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:50+00:00",
+     "checkedAt": "2026-12-29T07:00:01+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -405,15 +405,15 @@
    "sources": {
     "https://rtmp.showplus.tv/hls/myshow.m3u8": {
      "ok": true,
-     "ms": 4298,
-     "checkedAt": "2026-12-28T22:23:50+00:00",
+     "ms": 2656,
+     "checkedAt": "2026-12-29T07:00:01+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 4.0,
+     "targetDuration": 5.0,
      "segments": 20,
-     "segDur": 3.84,
-     "bytes": 2631248,
+     "segDur": 4.6,
+     "bytes": 2901216,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -429,15 +429,15 @@
    "sources": {
     "https://nl.livekadeh.com/hls2/vilayet.m3u8": {
      "ok": true,
-     "ms": 4231,
-     "checkedAt": "2026-12-28T22:23:50+00:00",
+     "ms": 6459,
+     "checkedAt": "2026-12-29T07:00:01+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 6.0,
      "segments": 6,
      "segDur": 6.0,
-     "bytes": 1190228,
+     "bytes": 1212976,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -453,20 +453,20 @@
    "sources": {
     "https://cdn-sonumidtv.yayin.com.tr/sonumidtv/sonumidtv/chunklist.m3u8": {
      "ok": true,
-     "ms": 6190,
-     "checkedAt": "2026-12-28T22:23:52+00:00",
+     "ms": 6244,
+     "checkedAt": "2026-12-29T07:00:02+00:00",
      "http": 200,
      "variants": 1,
      "cors": true,
      "endlist": false,
-     "targetDuration": 9.0,
+     "targetDuration": 8.0,
      "segments": 6,
-     "segDur": 5.34,
-     "bytes": 718355,
+     "segDur": 5.4,
+     "bytes": 301271,
      "audioRendition": true,
      "codecs": "fmp4,audio:aac",
-     "pdtLag": 7.5,
-     "seqDelta": 2,
+     "pdtLag": 4.6,
+     "seqDelta": 1,
      "advanced": true,
      "live": true
     }
@@ -479,15 +479,15 @@
    "sources": {
     "https://stream.dunyatv.az/live/dunyatv.m3u8": {
      "ok": true,
-     "ms": 3977,
-     "checkedAt": "2026-12-28T22:23:53+00:00",
+     "ms": 3762,
+     "checkedAt": "2026-12-29T07:00:04+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 4.0,
      "segments": 10,
      "segDur": 4.17,
-     "bytes": 425256,
+     "bytes": 416796,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -497,7 +497,7 @@
     "https://yayin2.canlitv.fun/live/dunyatv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:55+00:00",
+     "checkedAt": "2026-12-29T07:00:05+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -511,18 +511,18 @@
    "sources": {
     "https://a8.radyotelekom.com.tr/p/3326/hybrid/play.m3u8": {
      "ok": true,
-     "ms": 4684,
-     "checkedAt": "2026-12-28T22:23:55+00:00",
+     "ms": 4648,
+     "checkedAt": "2026-12-29T07:00:06+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
-     "targetDuration": 4.0,
+     "targetDuration": 5.0,
      "segments": 20,
-     "segDur": 3.4,
-     "bytes": 981548,
+     "segDur": 5.0,
+     "bytes": 1371836,
      "codecs": "ts",
      "pdtLag": null,
-     "seqDelta": 2,
+     "seqDelta": 1,
      "advanced": true,
      "live": true
     }
@@ -535,15 +535,15 @@
    "sources": {
     "https://v2.catcast.tv/content/47437/seg-25409996-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 4210,
-     "checkedAt": "2026-12-28T22:23:55+00:00",
+     "ms": 3968,
+     "checkedAt": "2026-12-29T07:00:08+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 2557176,
+     "bytes": 283128,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -559,15 +559,15 @@
    "sources": {
     "https://v2.catcast.tv/content/48694/seg-25410024-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 8319,
-     "checkedAt": "2026-12-28T22:23:57+00:00",
+     "ms": 9702,
+     "checkedAt": "2026-12-29T07:00:08+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 1335928,
+     "bytes": 1146424,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -583,15 +583,15 @@
    "sources": {
     "https://v2.catcast.tv/content/50265/seg-25409976-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 11649,
-     "checkedAt": "2026-12-28T22:23:57+00:00",
+     "ms": 10991,
+     "checkedAt": "2026-12-29T07:00:08+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 2265400,
+     "bytes": 1651768,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -607,15 +607,15 @@
    "sources": {
     "https://v2.catcast.tv/content/50634/seg-25745099-v1-a1/index.m3u8": {
      "ok": true,
-     "ms": 6124,
-     "checkedAt": "2026-12-28T22:23:58+00:00",
+     "ms": 7298,
+     "checkedAt": "2026-12-29T07:00:09+00:00",
      "http": 200,
      "cors": true,
      "endlist": false,
      "targetDuration": 10.0,
      "segments": 3,
      "segDur": 10.0,
-     "bytes": 1462264,
+     "bytes": 1453240,
      "codecs": "ts",
      "pdtLag": null,
      "seqDelta": 1,
@@ -631,18 +631,18 @@
    "sources": {
     "https://ak.imamhussein.live/alzahratvlive/alzahra.smil/playlist.m3u8": {
      "ok": true,
-     "ms": 4401,
-     "checkedAt": "2026-12-28T22:23:59+00:00",
+     "ms": 4167,
+     "checkedAt": "2026-12-29T07:00:10+00:00",
      "http": 200,
      "variants": 3,
      "cors": true,
      "endlist": false,
-     "targetDuration": 6.0,
+     "targetDuration": 7.0,
      "segments": 10,
      "segDur": 6.0,
-     "bytes": 810280,
+     "bytes": 1034188,
      "codecs": "ts",
-     "pdtLag": 7.3,
+     "pdtLag": 6.4,
      "seqDelta": 1,
      "advanced": true,
      "live": true
@@ -657,7 +657,7 @@
     "https://yayin2.canlitv.fun/live/mtv.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:47+00:00",
+     "checkedAt": "2026-12-29T06:59:58+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -672,7 +672,7 @@
     "https://yayin2.canlitv.fun/live/arbgunes.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:23:59+00:00",
+     "checkedAt": "2026-12-29T07:00:12+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
@@ -687,7 +687,7 @@
     "https://yayin2.canlitv.fun/live/cbc.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71": {
      "ok": false,
      "ms": null,
-     "checkedAt": "2026-12-28T22:24:00+00:00",
+     "checkedAt": "2026-12-29T07:00:12+00:00",
      "http": 403,
      "error": "manifest HTTP 403 / not m3u8",
      "cors": true
