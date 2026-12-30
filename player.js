@@ -162,11 +162,76 @@
     var m = /^https?:\/\/yodaplayer\.yodacdn\.net\/([a-z0-9_-]+)\/index\.php/i.exec(url || "");
     return m ? m[1].toLowerCase() : "";
   }
+  /* EL TV: kök pleylist hər sorğuda təsadüfi edge (chunklist_wN) qaytarır və
+     edge-lərin sürəti 3–20 Mbit arasında dəyişir; yavaş edge-də 10 san-lıq
+     seqment 10+ san endiyi üçün yayım donur. Ona görə bir neçə kök sorğusu ilə
+     müxtəlif edge-lər toplanır, hər birinin son seqmentinin ilk 256 KB-ı
+     endirilib ən sürətlisi seçilir. Alınmasa kök URL olduğu kimi qalır. */
+  var ELTV_ROOT_RE = /^https?:\/\/live\.eltv\.az\/live\/eltv\/playlist\.m3u8(?:[?#]|$)/i;
+  function probeEltvEdge(rootUrl) {
+    return new Promise(function (resolve) {
+      var done = false, timer = null;
+      function finish(u) { if (done) return; done = true; clearTimeout(timer); resolve(u || null); }
+      timer = setTimeout(function () { finish(null); }, 4000);
+      var reqs = [], stamp = Date.now(), i;
+      for (i = 0; i < 6; i++) {
+        reqs.push(fetch(rootUrl + (rootUrl.indexOf("?") >= 0 ? "&" : "?") + "_e=" + i + "_" + stamp, { cache: "no-store", redirect: "follow" })
+          .then(function (r) { return r.ok ? r.text() : ""; }).catch(function () { return ""; }));
+      }
+      Promise.all(reqs).then(function (texts) {
+        var seen = {}, vars = [];
+        for (var k = 0; k < texts.length; k++) {
+          var v = firstVariantUrl(texts[k], rootUrl);
+          if (v && !seen[v]) { seen[v] = 1; vars.push(v); }
+        }
+        if (!vars.length) { finish(null); return; }
+        if (vars.length === 1) { finish(vars[0]); return; }
+        var probes = vars.map(function (v) {
+          var ctrl = null, to = null;
+          try { ctrl = new AbortController(); } catch (e) {}
+          to = setTimeout(function () { try { if (ctrl) ctrl.abort(); } catch (e) {} }, 2000);
+          return fetch(v, { cache: "no-store", redirect: "follow", signal: ctrl ? ctrl.signal : undefined })
+            .then(function (r) { return r.ok ? r.text() : null; })
+            .then(function (txt) {
+              if (!txt) throw new Error("variant");
+              var lines = txt.split(/\r?\n/), last = null;
+              for (var j = lines.length - 1; j >= 0; j--) {
+                var ln = lines[j].trim();
+                if (ln && ln.charAt(0) !== "#") { last = ln; break; }
+              }
+              if (!last) throw new Error("seqment yoxdur");
+              var t1 = Date.now();
+              return fetch(new URL(last, v).href, { cache: "no-store", headers: { Range: "bytes=0-262143" }, signal: ctrl ? ctrl.signal : undefined })
+                .then(function (r2) {
+                  if (!r2.ok && r2.status !== 206) throw new Error("HTTP " + r2.status);
+                  return r2.arrayBuffer();
+                }).then(function (buf) {
+                  clearTimeout(to);
+                  return { url: v, ms: Math.max(1, Date.now() - t1), bytes: buf.byteLength || 1 };
+                });
+            }).catch(function () { clearTimeout(to); return null; });
+        });
+        Promise.all(probes).then(function (res) {
+          var best = null;
+          for (var q = 0; q < res.length; q++) {
+            var r = res[q];
+            if (!r) continue;
+            var score = r.ms / Math.max(1, r.bytes);
+            if (!best || score < best.score) best = { url: r.url, score: score };
+          }
+          finish(best ? best.url : vars[0]);
+        });
+      });
+    });
+  }
   /* Yoda rəsmi pleyeri (məs. idmantv.az) stream-i birbaşa açmır: səhifədəki
      qısaömürlü, IP-yə bağlı data-token ilə str2.yodacdn.net master-inə keçilir.
      Hər ikisi Access-Control-Allow-Origin: * qaytarır; token müştərinin öz
      brauzerində, öz IP-si üçün alınır. */
   function resolveSourceUrl(url) {
+    if (ELTV_ROOT_RE.test(url || "")) {
+      return probeEltvEdge(url).then(function (u) { return { ok: true, url: u || url }; });
+    }
     var site = yodaSite(url);
     if (!site || !YODA_CHANNELS[site]) return Promise.resolve({ ok: true, url: url });
     return new Promise(function (resolve) {
@@ -279,7 +344,7 @@
   function schedulePlayRetry() {
     clearTimeout(playRetryTimer);
     playRetryTimer = setTimeout(function () {
-      if (playerActive && session && session.preflightOk && video.paused && !session.vod) tryPlay();
+      if (playerActive && session && session.preflightOk && video.paused && !session.vod) autoTryPlay();
     }, 800);
   }
   function tryPlay() {
@@ -709,7 +774,7 @@
         if (hls !== inst || session !== s || !playerActive || s.failing) return;
         s.baseStatus = "";
         try { resetAudio(); } catch (e) {}
-        tryPlay();
+        autoTryPlay();
         renderPlayerUI(s);
       });
       inst.on(Hls.Events.LEVEL_UPDATED, function (evt, data) {
@@ -855,6 +920,24 @@
     }
     return 0;
   }
+  /* İlkin bufer qapısı: hls.js ilk seqmenti yazanda video dərhal oynamağa
+     başlayırdı; bəzi mənbələrdə (Son Ümid, Zahra) ilk seqment qısa olur və
+     növbəti seqment gec gəldiyi üçün yayım ilk saniyələrdə donurdu. Ona görə
+     avtomatik başlatma yalnız qarşıda kifayət qədər bufer (seqmentin ~45%-i,
+     1.6–3.0 san) yığılanda edilir; bufer 2.8 san ərzində çatmırsa yenə başladılır. */
+  function autoTryPlay() {
+    if (!playerActive || !session || session.vod || session.everPlayed || session.native) return;
+    var s = session;
+    if (!s.preflightOk || video.paused === false) return;
+    if (video.readyState < 2) return;
+    var info = refreshLive(s);
+    var sd = (info && info.segDur) || 4;
+    var gate = Math.min(3.0, Math.max(1.6, sd * 0.45));
+    if (bufferedAhead() >= gate) { s.startBufAt = 0; tryPlay(); return; }
+    var now = Date.now();
+    if (!s.startBufAt) s.startBufAt = now;
+    else if (now - s.startBufAt > 2800) { s.startBufAt = 0; tryPlay(); }
+  }
   function bufferedContains(t, tol) {
     var b = video.buffered;
     if (!b) return false;
@@ -931,7 +1014,7 @@
       return;
     }
     if (!s.everPlayed) {
-      if (video.readyState >= 2 && video.paused) tryPlay();
+      if (video.readyState >= 2 && video.paused) autoTryPlay();
       renderPlayerUI(s);
       return;
     }
@@ -982,8 +1065,8 @@
     }
     if (video.seeking) return;
     if (video.paused) {
-      if (s.pausedAt && now - s.pausedAt > 2500) tryPlay();
-      else if (!s.everPlayed && s.preflightOk && now - s.createdAt > 2500) tryPlay();
+      if (s.pausedAt && now - s.pausedAt > 2500) { if (s.everPlayed) tryPlay(); else autoTryPlay(); }
+      else if (!s.everPlayed && s.preflightOk && now - s.createdAt > 2500) autoTryPlay();
       return;
     }
     if (!s.everPlayed) {
@@ -1073,7 +1156,7 @@
   });
   video.addEventListener("canplay", function () {
     if (!playerActive || !session) return;
-    if (video.paused && !session.vod) tryPlay();
+    if (video.paused && !session.vod) autoTryPlay();
   });
   video.addEventListener("timeupdate", function () {
     if (!playerActive || !session) return;
@@ -1081,7 +1164,10 @@
     if (Math.abs(ct - s.lastTime) > 0.03) {
       s.lastTime = ct;
       s.lastProgressAt = Date.now();
-      if (!s.everPlayed) s.everPlayed = true;
+      /* hls.js canlı başlanğıc nöqtəsinə seek edəndə (video hələ pauzadadır)
+         timeupdate gəlir; bunu "oynadı" saymaq olmaz, əks halda ilkin bufer
+         qapısı heç vaxt açılmır. */
+      if (!s.everPlayed && !video.paused) s.everPlayed = true;
       if (s.waitSince) noteBufferingEnd(s);
       if (s.softCount > 0 && Date.now() - s.lastSoftAt > 20000) {
         s.softCount = 0;

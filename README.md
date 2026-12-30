@@ -53,7 +53,18 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   (`min(6 san, 0.55×segDur)`) olduqda edilir; sürət düzəlişi yalnız buffer
   kifayət edəndə işə düşür (`0.93–1.15×`). Watchdog limitləri də seqment
   uzunluğuna görə miqyaslanır.
-- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v7`) qabığı keşləyir,
+- **İlkin bufer qapısı** — avtomatik başlatma (`autoTryPlay`) video yalnız
+  qarşıda kifayət qədər bufer (seqmentin ~45%-i, 1.6–3.0 san; 2.8 san
+  gözləmədən sonra hər halda) yığılanda oynayır. İlk seqmenti qısa olan
+  mənbələrdə (Son Ümid TV, Zahra TV) ilk saniyələrdəki donmaların qarşısı
+  alınır. `timeupdate` canlı başlanğıc nöqtəsinə seek zamanı gələndə
+  (video hələ pauzada) “oynadı” sayılmır.
+- **EL TV edge seçimi** — `live.eltv.az` kök pleylisti hər sorğuda təsadüfi
+  edge (`chunklist_wN.m3u8`) qaytarır və edge-lərin sürəti geniş dəyişir.
+  Pleyer 6 paralel kök sorğusu ilə müxtəlif edge-ləri toplayır, hər birinin
+  son seqmentinin ilk 256 KB-ını `Range` ilə endirib ən sürətlisini seçir
+  (4 san ümumi limit; alınmasa kök URL istifadə olunur).
+- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v8`) qabığı keşləyir,
   `channels.json` / `status.json` / `epg.json` həmişə şəbəkədən (network-first)
   gəlir.
 
@@ -65,7 +76,7 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
 | İdman TV | `yodaplayer.yodacdn.net` (rəsmi) + `canlitv` ehtiyat | Rəsmi yoda tokeni brauzerdə hər istifadəçi IP-si üçün alınır; ilk mənbə, ~8–9 san, stabil |
 | AzStar TV | `live.livestreamtv.ca` (PDT) | Stabil, 0 sıçrayış; ~14 san (PDT özü ~7–9 san + 6 san seqment) |
 | Ayaz TV | `janya-ayaztv.vgcdn.net` | Virtual anchor, ~9–11 san; CDN bəzən yeni seqmenti gec verir, uyğunlaşan marja + watchdog bərpa edir |
-| EL TV | `live.eltv.az` | TD şişirdilib (20 san), real seqmentlər ~10–15 san və pəncərə cəmi 3 seqmentdir; `segDur = max(maxFrag, TD/2)` və ilkin sinxron real `maxFrag` ilə hesablanır → gecikmə ~36 san-dan ~13–20 sana düşdü, donmalar azaldı. Mənbənin tək variantı 640x360 @ ~3.9 Mbit və server tez-tez yavaş seqment verir (~3–10 Mbit); zəif internetdə nadir donma mənbənin özünün bitrate səbəbidir, alternativ keyfiyyət axını yoxdur |
+| EL TV | `live.eltv.az` | TD şişirdilib (20 san), real seqmentlər 6–16 san və pəncərə cəmi 3 seqmentdir; `segDur = max(maxFrag, TD/2)`, ilkin sinxron real `maxFrag` ilə hesablanır və edge-probe ən sürətli edge-i seçir. Tək variant 640x360 @ ~3.9 Mbit-dir, server seqmenti təxminən real vaxt sürətində (~3–5 Mbit) verir, ona görə pəncərə kiçik olanda gecikmə ~24–32 san və yavaş dövrdə nadir donma mümkündür; alternativ keyfiyyət axını yoxdur |
 | Muz TV (MTV AZ) | `canlitv /live/mtv.stream` | Köhnə “VIP” xətası IPTV reseller cihaz limiti idi; rəsmi RTMP ölüdür; yeni mənbə real MTV AZ 1080p, səs normal, ~8 san. Muz TV canlitv səhifəsi (`/mtv-azerbaijan`, `canlitv` sahəsi) əlavə olundu, hash avtomatik yenilənir |
 | GunAz TV | `canlitv /live/gunaztv.stream` | `tv.gunaz.tv` ölü (404); canlitv mənbəyi səsli və stabil, ~9 san |
 | Kanal 65 Music, Now Music AZ, Ulduz Music AZ, Balacan TV | `v2.catcast.tv` | Brauzerdə işləyir (0 donma, 4/4 OK); 10 san seqmentlər → ~13–17 san gecikmə. Enkoder seqmenti bəzən GOP ortasında kəsir (ilk kadrlar PPS-siz), brauzer hls.js onu ötürür; checker bu halda `-err_detect ignore_err` və əvvəlki seqmentə keçidlə yoxlayır |
@@ -108,8 +119,9 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
      audio/video axınları, ffmpeg ilə real kadr dekodu yoxlanılır. Bəzi canlı
      enkoderlər (məs. catcast) seqmenti GOP ortasında kəsir və ilk kadrlar
      SPS/PPS-siz olur; belə halda yoxlama `-err_detect ignore_err
-     -fflags +discardcorrupt` ilə təkrarlanır və yalnız həqiqətən heç bir kadr
-     çıxmazsa mənbə xətalı sayılır;
+     -fflags +discardcorrupt` ilə təkrarlanır; ffmpeg zədəli paketlərə görə
+     `rc=69` qaytarsa da ən azı 1 KB real kadr çıxıbsa mənbə işlək sayılır,
+     heç bir kadr çıxmazsa xətalı sayılır;
   4. `ENDLIST`/VOD aşkarlanır, pleylistin seqmenti irəliləyənədək sorğulanır
      (canlılıq sübutu);
   5. PDT varsa server `Date` başlığına görə kalibrlənmiş saatla `pdtLag`

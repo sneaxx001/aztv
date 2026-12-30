@@ -528,7 +528,11 @@ def validate_media(data, label):
                         capture_output=True, timeout=25)
                 except subprocess.TimeoutExpired:
                     return False, codecs, "ffmpeg decode timeout"
-                if p3 is None or p3.returncode != 0 or not p3.stdout:
+                # ffmpeg zədəli ilk paketlərə görə "decode error rate ... exceeds
+                # maximum" xəbərdarlığı ilə rc=69 (AVERROR) qaytara bilər, amma
+                # yenə də real kadrlar çıxarır (catcast seqmentləri). Ona görə
+                # tolerant rejimdə əsas meyar çıxan kadr baytlarının olmasıdır.
+                if p3 is None or len(p3.stdout or b"") < 1024:
                     err = (p2.stderr or b"").decode("utf-8", "ignore").strip()
                     first = err.splitlines()[-1] if err else f"rc={p2.returncode}, 0 bytes"
                     return False, codecs, "ffmpeg decode: " + first[:110]
