@@ -31,6 +31,13 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   silinmir); pult/siçan hərəkəti və ya Sinxron paneli açılanda qısa müddət
   yenidən görünür. Xəbərdarlıqlar (`CANLI DEYİL · VOD`, yüklənmə, bərpa/xəta)
   həmişə açıq qalır.
+- **Yerli logolar** — bütün 32 kanalın loqosu repo içindədir (`logos/`,
+  eyni mənşəli fayllar) və service worker qabığı ilə birlikdə keşlənir. Xarici
+  hostlardan (Wikimedia, Imgur və s.) gələn loqolar TV brauzerində blok/429/404
+  səbəbindən görünmürdü; indi internet və ya xarici host problemi loqolara
+  təsir etmir. Loqosu açıq mənbədə tapılmayan 5 kanal (Kanal 65 Music, Now
+  Music AZ, Ulduz Music AZ, Balacan TV, Zahra TV) üçün brend adlı yerli
+  nişanlar yaradılıb.
 - **Təmiz mənbələr** — yalnız CORS verən, video/audio axını real dekodlanan və
   pleylisti irəliləyən mənbələr saxlanılıb. Keyfiyyət variantları master
   pleylistdə birləşdirilib; köhnə/gecikmiş restreamlər, Referer saxtalaşdırma
@@ -64,7 +71,7 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   Pleyer 6 paralel kök sorğusu ilə müxtəlif edge-ləri toplayır, hər birinin
   son seqmentinin ilk 256 KB-ını `Range` ilə endirib ən sürətlisini seçir
   (4 san ümumi limit; alınmasa kök URL istifadə olunur).
-- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v8`) qabığı keşləyir,
+- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v9`) qabığı keşləyir,
   `channels.json` / `status.json` / `epg.json` həmişə şəbəkədən (network-first)
   gəlir.
 
