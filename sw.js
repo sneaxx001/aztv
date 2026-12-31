@@ -1,8 +1,8 @@
 /* AzTV service worker: shell is cached; channels/status/EPG are network-first
    so the TV always gets fresh data when online, and still opens offline. */
-var CACHE = "aztv-shell-v9";
+var CACHE = "aztv-shell-v10";
 var SHELL = ["index.html", "hls.min.js", "core.js", "player.js", "icon.png", "manifest.webmanifest",
-  "logos/aztv.png", "logos/atv.svg", "logos/ictimai.png", "logos/bakutv.png", "logos/spacetv.jpg", "logos/realtv.png", "logos/cbcsport.png", "logos/medeniyyet.png", "logos/kanals.jpg", "logos/idman.svg", "logos/arb.svg", "logos/arb24.png", "logos/azstar.png", "logos/ayaz.png", "logos/muztv.png", "logos/eltv.png", "logos/ftv.png", "logos/xezer.png", "logos/gunaz.png", "logos/showplus.jpg", "logos/vilayet.png", "logos/sonumid.jpg", "logos/dunya.png", "logos/sirvantv.png", "logos/kanal65.png", "logos/nowmusicaz.png", "logos/ulduzmusic.png", "logos/balacantv.png", "logos/zahratv.png", "logos/mtvaz.jpg", "logos/arbgunes.jpg", "logos/cbctv.jpg"];
+  "logos/aztv.png", "logos/atv.svg", "logos/ictimai.png", "logos/bakutv.png", "logos/spacetv.jpg", "logos/realtv.png", "logos/cbcsport.png", "logos/medeniyyet.png", "logos/kanals.jpg", "logos/idman.svg", "logos/arb.svg", "logos/arb24.png", "logos/azstar.png", "logos/ayaz.png", "logos/muztv.png", "logos/eltv.png", "logos/ftv.png", "logos/xezer.png", "logos/gunaz.png", "logos/showplus.jpg", "logos/vilayet.png", "logos/sonumid.jpg", "logos/dunya.png", "logos/sirvantv.png", "logos/kanal65.png", "logos/nowmusicaz.png", "logos/ulduzmusic.png", "logos/balacantv.png", "logos/zahratv.png", "logos/mtvaz.jpg", "logos/arbgunes.jpg", "logos/cbctv.jpg", "logos/tv8.png"];
 
 self.addEventListener("install", function (event) {
   event.waitUntil(

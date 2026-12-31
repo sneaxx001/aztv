@@ -31,7 +31,7 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   silinmir); pult/siçan hərəkəti və ya Sinxron paneli açılanda qısa müddət
   yenidən görünür. Xəbərdarlıqlar (`CANLI DEYİL · VOD`, yüklənmə, bərpa/xəta)
   həmişə açıq qalır.
-- **Yerli logolar** — bütün 32 kanalın loqosu repo içindədir (`logos/`,
+- **Yerli logolar** — bütün 33 kanalın loqosu repo içindədir (`logos/`,
   eyni mənşəli fayllar) və service worker qabığı ilə birlikdə keşlənir. Xarici
   hostlardan (Wikimedia, Imgur və s.) gələn loqolar TV brauzerində blok/429/404
   səbəbindən görünmürdü; indi internet və ya xarici host problemi loqolara
@@ -71,7 +71,7 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   Pleyer 6 paralel kök sorğusu ilə müxtəlif edge-ləri toplayır, hər birinin
   son seqmentinin ilk 256 KB-ını `Range` ilə endirib ən sürətlisini seçir
   (4 san ümumi limit; alınmasa kök URL istifadə olunur).
-- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v9`) qabığı keşləyir,
+- **PWA / oflayn qabıq** — `sw.js` (`aztv-shell-v10`) qabığı keşləyir,
   `channels.json` / `status.json` / `epg.json` həmişə şəbəkədən (network-first)
   gəlir.
 
@@ -105,11 +105,12 @@ məlumat faylları. Məlumatlar GitHub Actions ilə avtomatik yenilənir.
   modeli, uyğunlaşan təhlükəsizlik, watchdog, mənbə keçidi, yoda resolver,
   VOD aşkarlanması, sinxron idarəetməsi, 7 san nişan gizlətmə və fəaliyyətdə
   göstərmə, pult/siçan hadisələri, `AZ.getDebug()` diaqnostikası
-- `channels.json` — 32 kanal / 37 canlı HLS mənbəyi (loqolar, `canlitv` səhifə
-  yolu daxil; Muz TV və MTV Azərbaycan eyni rəsmi MTV AZ axınını paylaşır,
-  ona görə unikal URL sayı 36-dır; Muz TV əvvəl `canlitv` səhifəsi olmadığı
-  üçün hash-i avtomatik yenilənmirdi — indi `/mtv-azerbaijan` səhifəsinə
-  bağlıdır)
+- `channels.json` — 33 kanal / 38 canlı HLS mənbəyi (loqolar, `canlitv` səhifə
+  yolu daxil; TV8 Türkiyə rəsmi tv8.com.tr loqosu və `canlitv /tv8-izle-4`
+  səhifəsi ilə əlavə olunub — `tv-8.stream` canlitv axını; Muz TV və MTV
+  Azərbaycan eyni rəsmi MTV AZ axınını paylaşır, ona görə unikal URL sayı
+  37-dir; Muz TV əvvəl `canlitv` səhifəsi olmadığı üçün hash-i avtomatik
+  yenilənmirdi — indi `/mtv-azerbaijan` səhifəsinə bağlıdır)
 - `status.json` — yoxlama nəticəsi: hər mənbə üçün `ok`, `ms`, `cors`,
   `codecs`, `targetDuration`, `pdtLag` (və ya `null`), `advanced`, `live`,
   `seqDelta`, `error`, `checkedAt`; `hashRefresh` hesabatı

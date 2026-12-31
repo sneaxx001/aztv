@@ -1,5 +1,5 @@
 {
-  "updatedAt": "2026-12-25T14:29:48Z",
+  "updatedAt": "2026-12-31T18:17:08Z",
   "channels": [
     {
       "id": "aztv",
@@ -277,6 +277,15 @@
       "canlitv": "/cbc-tv",
       "sources": [
         "https://yayin2.canlitv.fun/live/cbc.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71"
+      ]
+    },
+    {
+      "id": "tv8",
+      "name": "TV8 Türkiyə",
+      "logo": "logos/tv8.png",
+      "canlitv": "/tv8-izle-4",
+      "sources": [
+        "https://yayin2.canlitv.fun/live/tv-8.stream/playlist.m3u8?hash=6c7256d284c871b44a821ef8959cec71"
       ]
     }
   ]
